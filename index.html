@@ -1209,7 +1209,10 @@ async function initFromFirestore(){
     // ── Community-submitted events ───────────────────────────
     // No orderBy: imported events may lack submittedAt, causing Firestore to exclude them
     const eSnap = await db.collection('communityEvents').get();
-    communityEvents = eSnap.docs.map(d => normalizeEvent({ id: d.id, ...d.data() }))
+    // Effective id: prefer the doc's own data `id` field if present, else the
+    // Firestore doc id. Keep this consistent with the crawler bridge and rescue
+    // so de-duplication against listings.json actually works.
+    communityEvents = eSnap.docs.map(d => { const data = d.data(); return normalizeEvent({ ...data, id: data.id || d.id }); })
       .sort((a, b) => (b.submittedAt || '') > (a.submittedAt || '') ? 1 : -1);
     localStorage.setItem('kp_events', JSON.stringify(communityEvents));
 
@@ -1545,9 +1548,13 @@ function injectListingsJsonLd(){
   const today=new Date().toISOString().split('T')[0];
   const musicCategories=new Set(['Live Music','Comedy','Theater & Performance','Dancing']);
   const events=allListings().map(l=>{
-    // Dates
+    // Dates — skip anything without a real upcoming occurrence (past one-time
+    // events, recurring series with no occurrence in the next 90 days, and
+    // date-less venues) so we never advertise a past/undated event to Google as
+    // "happening today" via a new Date() fallback.
     const next=getNextOccurrence(l);
-    const startDt=next||new Date();
+    if(!next) return null;
+    const startDt=next;
     const startDate=startDt.toISOString().split('T')[0];
     let endDate=startDate;
     if(l.endTime){
@@ -1619,7 +1626,7 @@ function injectListingsJsonLd(){
     return ev;
   });
 
-  const schema={'@context':'https://schema.org','@graph':events};
+  const schema={'@context':'https://schema.org','@graph':events.filter(Boolean)};
   let el=document.getElementById('ld-events-dynamic');
   if(!el){
     el=document.createElement('script');
@@ -2416,8 +2423,40 @@ async function efHandlePublicSubmit(){
     }catch(e){console.warn('Photo upload failed:',e);}
   }
   try{
-    if(db)await db.collection('communityEvents').add({...event,submittedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    if(db){
+      await db.collection('communityEvents').add({...event,submittedAt:firebase.firestore.FieldValue.serverTimestamp()});
+      // After the write succeeds, email the owner so submissions aren't missed.
+      // Reuses the exact EmailJS integration the Edit-Request flow uses (same
+      // service/template/public key → same owner inbox). Wrapped in its own
+      // try/catch so a mail failure never blocks or breaks submission.
+      try{ await notifyOwnerOfSubmission(event); }
+      catch(mailErr){ console.warn('Submission email notification failed:',mailErr); }
+    }
   }catch(e){console.warn('Event not saved to Firestore:',e);}
+}
+
+// Email the owner about a new public event submission. Mirrors
+// submitEditRequest's EmailJS call and maps the event into the existing
+// edit-request template's variables so it lands in the same inbox.
+async function notifyOwnerOfSubmission(event){
+  if(typeof emailjs==='undefined'||!emailjs.send) return;
+  const dateLine=event.eventType==='one-time'
+    ? ((event.eventDate||'(no date)')+(event.eventEndDate?(' – '+event.eventEndDate):'')+(event.startTime?(' at '+event.startTime):''))
+    : (event.eventType==='venue'?'Open regularly (venue)':'Recurring'+(event.startTime?(' at '+event.startTime):''));
+  const contact=[event.email,event.phone,event.instagram,event.website].filter(Boolean).join(' · ')||'Not provided';
+  const details=[
+    'Date: '+dateLine,
+    'Venue: '+(event.venueName||'—'),
+    'Location: '+(event.location||'—'),
+    'Category: '+(event.category||'—'),
+    'Description: '+(event.description||'—'),
+  ].join('\n');
+  await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
+    listing_title:    event.title||'(untitled event)',
+    edit_type:        '🎟️ New Event Submission',
+    proposed_changes: details,
+    submitter_contact: contact,
+  });
 }
 
 // ============================================================
@@ -2544,15 +2583,35 @@ const CUSTOM_LISTINGS_KEY = 'kp_custom_listings';
 // Custom listings stored separately from community events
 let customListings = JSON.parse(localStorage.getItem(CUSTOM_LISTINGS_KEY)||'[]');
 
+// Is this listing/event still worth displaying today?
+//   venue + recurring  → always (no single expiry date)
+//   one-time           → only when its eventEndDate (or eventDate if no end)
+//                        is today or later
+function isUpcomingEvent(l){
+  if(!l) return false;
+  if(l.eventType==='venue'||l.eventType==='recurring') return true;
+  if(l.eventType==='one-time'){
+    const end=(l.eventEndDate||'').trim()||(l.eventDate||'').trim();
+    if(!end) return false;
+    return end>=todayStr();
+  }
+  // Unknown/legacy type: keep it (we can't prove it's expired).
+  return true;
+}
+
 function allListings(){
   // data/listings.json (LISTINGS) is THE catalog the site displays and that
-  // search engines see (via SSR). communityEvents (Firestore) is NO LONGER
-  // merged here — it is only a private public-submission queue reviewed in the
-  // admin Community tab; approved events are committed into data/listings.json.
+  // search engines see (via SSR). communityEvents (Firestore public
+  // submissions) are merged back in here — but ONLY the upcoming ones — so
+  // freshly submitted events appear for visitors right away. The weekly crawler
+  // later mirrors upcoming submissions into listings.json for permanence/SEO;
+  // de-duplication by id (effective id = data.id || Firestore doc id) keeps an
+  // event that lives in both places from showing twice.
   // customListings is a legacy admin store (currently empty) kept for its
   // approve flow.
   const out=[], seen=new Set();
-  for(const l of [...LISTINGS, ...customListings]){
+  const upcomingCommunity=communityEvents.filter(isUpcomingEvent);
+  for(const l of [...LISTINGS, ...customListings, ...upcomingCommunity]){
     if(!l) continue;
     if(l.id){ if(seen.has(l.id)) continue; seen.add(l.id); }
     out.push(l);
@@ -3059,7 +3118,7 @@ setTimeout(function(){
   try{
     const grid=document.getElementById('main-grid');
     if(!grid||grid.children.length>0) return;
-    const html=baseListings.slice(0,16).map(function(l){try{return buildCard(l);}catch(e){return '';}}).join('');
+    const html=allListings().slice(0,16).map(function(l){try{return buildCard(l);}catch(e){return '';}}).join('');
     if(html) grid.innerHTML=html;
     const wrap=document.getElementById('load-more-wrap');
     if(wrap) wrap.style.display='none';
