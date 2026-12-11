@@ -1,8 +1,8 @@
 # Knox Pulse
-> Knoxville, TN's curated event discovery platform — recurring events, live music, trivia, outdoor activities, markets, festivals, and more at theknoxpulse.com
+> Knoxville, TN's curated event discovery platform — live music, trivia, outdoor activities, markets, festivals, dated one-time events, recurring events, and ongoing venues at theknoxpulse.com
 
 ## What is Knox Pulse?
-Knox Pulse is a free, single-page web app that helps locals and visitors discover the best recurring events and activities in Knoxville, Tennessee. It covers 99+ vetted listings across 15 categories, filterable by neighborhood, day of week, cost, indoor/outdoor preference, age restrictions, and season.
+Knox Pulse is a free, single-page web app that helps locals and visitors discover the best events and activities in Knoxville, Tennessee. It covers several hundred listings — a mix of upcoming dated one-time events, recurring events, and ongoing venues — across 15 categories, filterable by neighborhood, day of week, cost, indoor/outdoor preference, age restrictions, and season. Past events are pruned automatically, so the catalog stays current.
 
 ## Categories
 Live Music · Trivia & Games · Karaoke · Dancing · Outdoor & Nature · Sports & Recreation · Arts & Museums · Festivals & Events · Film & Cinema · Markets · Community & Civic · Comedy · Theater & Performance · Tours & Experiences · Fitness & Wellness
