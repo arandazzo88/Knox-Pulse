@@ -5,10 +5,20 @@ Scrapes 15 Knoxville event sources and merges new events into
 data/listings.json — the single source of truth the site loads at runtime.
 The CI workflow commits the updated file every Wednesday at 3pm ET.
 
+It also reads the PUBLIC Firestore `communityEvents` collection (the public
+"Submit Event" queue) via the Firestore REST API using the public web API key
+and merges upcoming, non-duplicate submissions into data/listings.json for
+permanence/SEO. It never deletes anything from Firestore. Finally it prunes
+expired one-time events from data/listings.json.
+
 Run: python3 crawler/crawl.py
 Env: LISTINGS_FILE=/path/to/data/listings.json  (default: ../data/listings.json)
      STATE_FILE=/path/to/scrape-state.json       (default: /tmp/scrape-state.json)
      TICKETMASTER_API_KEY=<key>                  (free key from developer.ticketmaster.com)
+     FIREBASE_PROJECT_ID=<id>                     (default: knox-pulse)
+     FIREBASE_API_KEY=<public web key>            (default: the site's public web
+                                                   apiKey; public-by-design, used
+                                                   only to read communityEvents)
 """
 
 import os
@@ -35,6 +45,14 @@ LISTINGS_FILE = os.environ.get(
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "listings.json"),
 )
 STATE_FILE = os.environ.get("STATE_FILE", "/tmp/scrape-state.json")
+
+# Public Firestore read config (the "Submit Event" queue). The web apiKey is
+# public-by-design (it also ships in index.html) and is used only to READ the
+# public communityEvents collection over the REST API.
+FIREBASE_PROJECT_ID = os.environ.get("FIREBASE_PROJECT_ID", "knox-pulse")
+FIREBASE_API_KEY = os.environ.get(
+    "FIREBASE_API_KEY", "AIzaSyBCb7L2HgVzhPlh_xSQCxuBipuEyZdpjF8"
+)
 
 # data/inbox/ is a drop folder for events that can't be scraped from CI
 # (Instagram, the Honky Tonk Google Calendar, etc.). The weekly Cowork task
@@ -198,6 +216,163 @@ def process_inbox():
         except OSError as e:
             print(f"  {name}: merged {file_added} record(s) but could not remove file ({e})")
     return added
+
+
+# ── Community submissions bridge (public Firestore → listings.json) ─────────────
+
+def _today_iso():
+    return datetime.date.today().isoformat()
+
+
+def _event_is_upcoming(rec, today=None):
+    """Should this record still be displayed/merged today?
+    venue + recurring → always; one-time → only when its eventEndDate (or
+    eventDate if no end) is today or later. Unknown types require a future date."""
+    today = today or _today_iso()
+    et = rec.get("eventType")
+    if et in ("venue", "recurring"):
+        return True
+    end = (rec.get("eventEndDate") or "").strip() or (rec.get("eventDate") or "").strip()
+    if et == "one-time":
+        return bool(end) and end >= today
+    return bool(end) and end >= today
+
+
+def content_key(rec):
+    """Content-level dedup key (matches the inbox dedup philosophy):
+    title|eventDate|startTime|venue."""
+    return "|".join([
+        str(rec.get("title", "") or "").strip().lower(),
+        str(rec.get("eventDate", "") or "").strip(),
+        str(rec.get("startTime", "") or "").strip(),
+        str(rec.get("venueName") or rec.get("venue") or "").strip().lower(),
+    ])
+
+
+def _fs_value(v):
+    """Convert one typed Firestore REST value to a plain Python value."""
+    if not isinstance(v, dict):
+        return v
+    if "stringValue" in v:
+        return v["stringValue"]
+    if "integerValue" in v:
+        try:
+            return int(v["integerValue"])
+        except (TypeError, ValueError):
+            return v["integerValue"]
+    if "doubleValue" in v:
+        return v["doubleValue"]
+    if "booleanValue" in v:
+        return v["booleanValue"]
+    if "nullValue" in v:
+        return None
+    if "timestampValue" in v:
+        return v["timestampValue"]
+    if "arrayValue" in v:
+        return [_fs_value(x) for x in v["arrayValue"].get("values", [])]
+    if "mapValue" in v:
+        return {k: _fs_value(x) for k, x in v["mapValue"].get("fields", {}).items()}
+    return None
+
+
+def _fs_doc_to_record(doc):
+    """Typed Firestore document → plain listing-shaped record with an
+    effective id (prefer the doc's own `id` field, else the Firestore doc id)."""
+    rec = {k: _fs_value(v) for k, v in doc.get("fields", {}).items()}
+    doc_id = doc.get("name", "").rsplit("/", 1)[-1]
+    rec["id"] = rec.get("id") or doc_id
+    return rec
+
+
+def merge_community_submissions():
+    """Read the PUBLIC Firestore `communityEvents` collection over the REST API
+    (public web key) and merge UPCOMING, non-duplicate submissions into
+    data/listings.json via the same already_exists()/save_event() helpers the
+    crawlers use. Dedup is by effective id AND by content_key(); de-dup (not
+    deletion) prevents double-display, so nothing is ever removed from Firestore.
+    Fully defensive — any network/parse error is logged and skipped, never
+    crashing the crawl. Returns the number of records added."""
+    print("\n=== Merging public Firestore communityEvents ===")
+    try:
+        base = (
+            "https://firestore.googleapis.com/v1/projects/"
+            f"{FIREBASE_PROJECT_ID}/databases/(default)/documents/communityEvents"
+        )
+        docs = []
+        token = None
+        pages = 0
+        while True:
+            params = {"key": FIREBASE_API_KEY, "pageSize": "300"}
+            if token:
+                params["pageToken"] = token
+            resp = requests.get(base, params=params, headers=HEADERS, timeout=30)
+            resp.raise_for_status()
+            data = resp.json()
+            docs.extend(data.get("documents", []))
+            token = data.get("nextPageToken")
+            pages += 1
+            if not token or pages > 50:
+                break
+        print(f"  fetched {len(docs)} communityEvents doc(s)")
+    except Exception as e:
+        print(f"  SKIP — could not read communityEvents ({e})")
+        return 0
+
+    try:
+        existing_keys = {content_key(l) for l in _listings}
+    except Exception:
+        existing_keys = set()
+
+    today = _today_iso()
+    added = skipped_past = skipped_dup = 0
+    for doc in docs:
+        try:
+            rec = _fs_doc_to_record(doc)
+        except Exception as e:
+            print(f"  skip — unparseable doc ({e})")
+            continue
+        rec.pop("submittedAt", None)  # Firestore server timestamp, not a listing field
+        if not _event_is_upcoming(rec, today):
+            skipped_past += 1
+            continue
+        ck = content_key(rec)
+        if already_exists(rec.get("id")) or ck in existing_keys:
+            skipped_dup += 1
+            continue
+        if save_event(rec):
+            existing_keys.add(ck)
+            added += 1
+    print(
+        f"  merged {added} upcoming submission(s) "
+        f"(skipped {skipped_past} past, {skipped_dup} duplicate)"
+    )
+    return added
+
+
+# ── Prune expired one-time events ───────────────────────────────────────────────
+
+def prune_expired_events():
+    """Remove one-time events whose eventEndDate (or eventDate if no end) is
+    before today. NEVER removes recurring or venue events (no single expiry)."""
+    global _listings, _existing_ids
+    today = _today_iso()
+    before = len(_listings)
+    kept = []
+    removed = 0
+    for l in _listings:
+        if l.get("eventType") == "one-time":
+            end = (l.get("eventEndDate") or "").strip() or (l.get("eventDate") or "").strip()
+            if end and end < today:
+                removed += 1
+                continue
+        kept.append(l)
+    _listings = kept
+    _existing_ids = {l.get("id") for l in _listings if l.get("id")}
+    print(
+        f"\n=== Pruned {removed} expired one-time event(s) "
+        f"({before} -> {len(_listings)}) ==="
+    )
+    return removed
 
 
 # ── Field-derivation helpers ───────────────────────────────────────────────────
@@ -1590,11 +1765,19 @@ def main():
     total_saved += crawl_utsports_football(state)
     total_saved += crawl_ticketmaster_thompson_boling(state)
 
-    # Persist the merged listings + incremental state
-    if total_saved:
+    # Mirror upcoming public event submissions (Firestore communityEvents) into
+    # the catalog for permanence/SEO. Defensive: never crashes the crawl.
+    total_saved += merge_community_submissions()
+
+    # Prune expired one-time events AFTER all merging, BEFORE writing. Recurring
+    # and venue listings are never pruned.
+    pruned = prune_expired_events()
+
+    # Persist the merged/pruned listings + incremental state
+    if total_saved or pruned:
         write_listings()
     else:
-        print("No new events — data/listings.json unchanged.")
+        print("No new events and nothing pruned — data/listings.json unchanged.")
     save_state(state)
 
     elapsed = time.time() - start_time
