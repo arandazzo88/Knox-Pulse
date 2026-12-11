@@ -2,19 +2,37 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // communityEvents is now only a public-submission QUEUE, not the catalog.
-    // The site no longer displays it; data/listings.json is the source of truth.
-    // The public "Submit Event" form creates docs; the admin Community tab reads
-    // and clears them; approved events are committed into data/listings.json.
-    // update is closed (submissions aren't edited in place). read/create/delete
-    // stay open only because there is no Firebase Auth yet to scope them to the
-    // admin — that (or moving submissions to a serverless endpoint) is the
-    // remaining hardening step now that this is no longer a display source.
+    // ── Shared validation helpers ──────────────────────────────────────────
+    // Cheap abuse guard: reject documents with an absurd number of top-level
+    // fields. (Firestore already caps a single document at ~1 MiB.)
+    function fieldsOk() {
+      return request.resource.data.size() < 80;
+    }
+    function isShortString(v, max) {
+      return v is string && v.size() <= max;
+    }
+
+    // communityEvents — the PUBLIC event-submission queue AND a live display
+    // source. The unauthenticated "Submit Event" form creates docs here; the
+    // site now reads and displays the UPCOMING ones (filtered client-side), and
+    // the weekly crawler mirrors upcoming ones into data/listings.json for
+    // permanence/SEO.
+    //   create — stays open because the public form is unauthenticated, but is
+    //            validated (title/eventDate must be strings, title non-empty,
+    //            payload size-capped).
+    //   read   — stays open because the site displays submissions.
+    //   update — locked: submissions are never edited in place.
+    //   delete — locked: stops anyone wiping the submission queue.
+    // Scoping create to an authenticated admin awaits Firebase Auth.
     match /communityEvents/{docId} {
       allow read: if true;
-      allow create: if true;
+      allow create: if request.resource.data.title is string
+                    && request.resource.data.title.size() > 0
+                    && request.resource.data.title.size() <= 300
+                    && request.resource.data.eventDate is string
+                    && fieldsOk();
       allow update: if false;
-      allow delete: if true;
+      allow delete: if false;
     }
 
     // Admin-managed custom listings
@@ -26,7 +44,12 @@ service cloud.firestore {
     // Reviews — anyone can read and create, no editing/deleting
     match /reviews/{docId} {
       allow read: if true;
-      allow create: if true;
+      allow create: if request.resource.data.stars is number
+                    && request.resource.data.stars >= 0
+                    && request.resource.data.stars <= 5
+                    && isShortString(request.resource.data.listingId, 200)
+                    && isShortString(request.resource.data.text, 5000)
+                    && fieldsOk();
       allow update: if false;
       allow delete: if false;
     }
@@ -34,15 +57,24 @@ service cloud.firestore {
     // Photos — anyone can read and create
     match /photos/{docId} {
       allow read: if true;
-      allow create: if true;
+      allow create: if isShortString(request.resource.data.listingId, 200)
+                    && isShortString(request.resource.data.url, 2000)
+                    && fieldsOk();
       allow update: if false;
       allow delete: if false;
     }
 
-    // Edit requests — anyone can read and create
+    // Edit requests — anyone can read and create.
+    // KNOWN LIMITATION: read stays open because the admin Community/Edit-Requests
+    // tab is a pure client-side read with the public web API key (there is no
+    // Firebase Auth yet). That means the submitter-contact (PII) on these docs is
+    // publicly readable. Locking read would break the admin view. Proper fix is
+    // to add Firebase Auth (or move the admin read behind a server function) and
+    // then set `read: if request.auth != null`. Create is validated/size-capped.
     match /editRequests/{docId} {
       allow read: if true;
-      allow create: if true;
+      allow create: if isShortString(request.resource.data.proposedChanges, 5000)
+                    && fieldsOk();
       allow update: if false;
       allow delete: if false;
     }
