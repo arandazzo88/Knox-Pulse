@@ -1220,6 +1220,24 @@ const ACTIVITY_IMG = {
 // then category fallback. Returns '' to signal "use emoji".
 function imgSrc(l){ return (l && (l.image || ACTIVITY_IMG[l.category])) || ''; }
 
+// ── Event slug (MUST stay byte-for-byte in sync with functions/_shared/slug.js) ──
+// This is a duplicate of the server module's algorithm so client links match the
+// server-rendered /events/<slug> pages. If you change one copy, change both.
+function kpFnv1aHex(str){
+  let h=0x811c9dc5;
+  for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,0x01000193); }
+  return (h>>>0).toString(16).padStart(8,'0');
+}
+function slugFor(listing){
+  const id=String((listing&&listing.id)!=null?listing.id:'');
+  let base=String((listing&&listing.title)==null?'':listing.title)
+    .toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')
+    .slice(0,60).replace(/-+$/,'');
+  if(!base) base='event';
+  return base+'-'+kpFnv1aHex(id).slice(0,6);
+}
+function eventPath(listing){ return '/events/'+slugFor(listing); }
+
 // ============================================================
 // STATE
 // ============================================================
@@ -1408,7 +1426,7 @@ function addToCalendar(id){
     'DESCRIPTION:'+(l.description||'').replace(/,/g,'\\,').replace(/\n/g,'\\n'),
     'LOCATION:'+(l.location||'').replace(/,/g,'\\,'),
     'DTSTART:'+dtStart,'DTEND:'+dtEnd,
-    rrule,'URL:https://www.theknoxpulse.com/?event='+id,
+    rrule,'URL:https://www.theknoxpulse.com'+eventPath(l),
     'END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
   const a=document.createElement('a');
   a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
@@ -1613,7 +1631,7 @@ function injectListingsJsonLd(){
     const parts=(l.location||'').split(',');
     const street=parts[0]?.trim()||'';
     const vName=l.venueName||street||'Knoxville, TN';
-    const eventUrl='https://www.theknoxpulse.com/?event='+l.id;
+    const eventUrl='https://www.theknoxpulse.com'+eventPath(l);
 
     const ev={
       '@type':'Event',
@@ -2090,9 +2108,10 @@ function openDetail(id){
   const locEl=document.getElementById('modal-loc');
   locEl.innerHTML=`📍 <a href="${directionsUrl(l)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">${l.location}</a>`;
 
-  // Quick actions: Add to Calendar only (address is already hyperlinked)
+  // Quick actions: Add to Calendar + a link to the full server-rendered page
   document.getElementById('modal-quick-actions').innerHTML=`
     <button class="modal-util-btn" onclick="addToCalendar('${l.id}')">📅 Add to Calendar</button>
+    <a class="modal-util-btn" href="${eventPath(l)}" style="text-decoration:none;">🔗 Open full page</a>
   `;
   document.getElementById('modal-sched').textContent=getScheduleLabel(l);
   const modalPrice=priceDisplay(l);
@@ -2142,9 +2161,10 @@ function openDetail(id){
 
   buildShareRow(l);
 
-  // Update URL so back button works and links are shareable
-  if(window.location.search!=='?event='+id){
-    history.pushState({event:id},'','?event='+id);
+  // Update URL so back button works and links are shareable (canonical /events/<slug>)
+  const _evPath=eventPath(l);
+  if(window.location.pathname!==_evPath){
+    history.pushState({event:id},'',_evPath);
   }
 
   document.getElementById('detail-modal').classList.add('open');
@@ -2154,8 +2174,9 @@ function closeModal(){
   document.getElementById('detail-modal').classList.remove('open');
   currentListing=null;
   if(modalMap){modalMap.remove();modalMap=null;}
-  if(window.location.search.includes('event=')){
-    history.replaceState({},'',window.location.pathname);
+  // Restore the homepage URL after closing (we pushed /events/<slug> on open).
+  if(window.location.pathname.indexOf('/events/')===0 || window.location.search.includes('event=')){
+    history.replaceState({},'','/');
   }
 }
 
@@ -2599,7 +2620,7 @@ function buildShareRow(listing){
 function nativeShare(id){
   const l=allListings().find(x=>x.id===id);
   if(!l) return;
-  const url=window.location.href.split('?')[0]+'?event='+id;
+  const url=window.location.origin+eventPath(l);
   if(navigator.share){
     navigator.share({title:l.title,text:l.description,url}).catch(()=>{});
   } else {
@@ -2608,7 +2629,8 @@ function nativeShare(id){
 }
 
 function copyLink(id){
-  const url=window.location.href.split('?')[0]+'?event='+id;
+  const l=allListings().find(x=>x.id===id);
+  const url=window.location.origin+(l?eventPath(l):'/');
   navigator.clipboard.writeText(url).then(()=>showToast('Link copied!')).catch(()=>{
     prompt('Copy this link:',url);
   });
