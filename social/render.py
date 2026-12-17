@@ -454,7 +454,7 @@ def _scrim(canvas: Image.Image, strong_bottom=True):
     overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
     # even navy wash
-    od.rectangle([0, 0, w, h], fill=(13, 20, 33, 120))
+    od.rectangle([0, 0, w, h], fill=(13, 20, 33, 150))
     # heavier gradient at the bottom for the text block
     grad_top = int(h * (0.45 if strong_bottom else 0.6))
     for y in range(grad_top, h):
@@ -545,7 +545,7 @@ def render_roundup(path: Path, events: list, occ: dict, today: date, weekend: bo
 
     # event list
     y = 380
-    list_font = font("SemiBold", 40)
+    list_font = font("SemiBold", 38)
     meta_font = font("Regular", 30)
     for e in events[:7]:
         dt = occ[e["id"]]
@@ -565,8 +565,15 @@ def render_roundup(path: Path, events: list, occ: dict, today: date, weekend: bo
         if t != title:
             t = t.rstrip() + "\u2026"
         draw.text((tx, y), t, font=list_font, fill=WHITE)
-        y += 74
-        if y > h - 170:
+        venue = strip_emoji(e.get("venueName") or "")
+        tl = _time_label(dt)
+        sub = " \u00b7 ".join(x for x in (tl, venue) if x)
+        while sub and draw.textlength(sub, font=meta_font) > max_w and len(sub) > 4:
+            sub = sub[:-2]
+        if sub:
+            draw.text((tx, y + 50), sub, font=meta_font, fill=(214, 222, 235))
+        y += 108
+        if y > h - 200:
             break
 
     draw.text((48, h - 86), strip_emoji("theknoxpulse.com"), font=font("SemiBold", 34), fill=WHITE)
