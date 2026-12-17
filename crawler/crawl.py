@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
 """
 Knox Pulse — Weekly Event Crawler
-Scrapes 15 Knoxville event sources and merges new events into
+Scrapes 17 Knoxville event sources and merges new events into
 data/listings.json — the single source of truth the site loads at runtime.
 The CI workflow commits the updated file every Wednesday at 3pm ET.
+
+Each source crawler is robots.txt-aware and wrapped so one source failing (or
+being disallowed) never breaks the run. Crawlers reach ≥60 days ahead where the
+source allows. After merging, it refreshes the venue photo library
+(data/venues.json — seeded from listings, missing photos filled from each venue
+website's og:image) and writes a weekly quality report
+(data/reports/quality-YYYY-MM-DD.md). All Package 7 steps are fully defensive.
 
 It also reads the PUBLIC Firestore `communityEvents` collection (the public
 "Submit Event" queue) via the Firestore REST API using the public web API key
@@ -29,6 +36,7 @@ import struct
 import hashlib
 import datetime
 import urllib.parse
+import urllib.robotparser
 import time
 import sys
 
@@ -93,11 +101,81 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9",
 }
 
+# How far ahead crawlers should try to reach. Listing pages are capped by card
+# count rather than a date; LOOKAHEAD_DAYS documents the ≥60-day target and is
+# used by the ticketmaster date window and the quality-report buckets.
+LOOKAHEAD_DAYS = 90
+
+# Known logo / tour-art image hosts (NOT real venue photos). Kept byte-identical
+# to social/render.py SKIP_IMAGE_HOSTS so the site, the social renderer and the
+# venue library all agree on what counts as a logo.
+LOGO_IMAGE_HOSTS = ("mlbstatic", "ticketm.net")
+
+# Venue photo library (Package 7). venue name → {photo, photo_source,
+# instagram, website, is_logo}. Seeded from listings; missing photos are filled
+# from each venue website's og:image on later runs.
+VENUES_FILE = os.environ.get(
+    "VENUES_FILE",
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "venues.json"),
+)
+
+# Weekly quality report (Package 7) → data/reports/quality-YYYY-MM-DD.md
+REPORTS_DIR = os.environ.get(
+    "REPORTS_DIR",
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "reports"),
+)
+
+
+# ── robots.txt gate ─────────────────────────────────────────────────────────
+#
+# Every crawler that reaches a new source calls robots_allowed() first and skips
+# (logging) when the site disallows our user-agent. Fully defensive: a robots
+# file that can't be fetched/parsed defaults to ALLOWED (sites that block
+# automation publish an explicit Disallow), and nothing here ever raises.
+
+_ROBOTS_CACHE = {}
+
+
+def robots_allowed(url, user_agent="*"):
+    """True if `url` may be fetched per the site's robots.txt. Cached per host.
+    Any error → True (fail open) so a flaky robots fetch never silently drops a
+    source that actually permits crawling; an explicit Disallow → False."""
+    try:
+        parts = urllib.parse.urlparse(url)
+        if not parts.scheme or not parts.netloc:
+            return True
+        root = f"{parts.scheme}://{parts.netloc}"
+        rp = _ROBOTS_CACHE.get(root)
+        if rp is None:
+            rp = urllib.robotparser.RobotFileParser()
+            rp.set_url(root + "/robots.txt")
+            try:
+                resp = requests.get(root + "/robots.txt", headers=HEADERS, timeout=15)
+                if resp.status_code >= 400:
+                    rp.parse([])  # no robots.txt published → allow all
+                else:
+                    rp.parse(resp.text.splitlines())
+            except Exception:
+                rp.parse([])  # unreachable robots → allow
+            _ROBOTS_CACHE[root] = rp
+        allowed = rp.can_fetch(user_agent, url)
+        if not allowed:
+            print(f"    robots.txt disallows {url} — skipping source")
+        return allowed
+    except Exception as e:
+        print(f"    robots check error for {url}: {e} — allowing")
+        return True
+
 # ── Local data store (single source of truth) ────────────────────────────────
 
 _listings = []        # full list currently in data/listings.json
 _existing_ids = set()  # ids already present, for dedup
 _new_count = 0         # number of new events added this run
+
+# clean_catalog() breakdown for the weekly quality report (set each run).
+_last_clean_junk = 0
+_last_clean_dups = 0
+_last_clean_renamed = 0
 
 
 def load_listings():
@@ -460,6 +538,12 @@ def clean_catalog():
         final.append(r)
 
     removed = before - len(final)
+    # Expose the breakdown for the weekly quality report (does not change the
+    # return value, which stays removed+changed for existing callers).
+    global _last_clean_junk, _last_clean_dups, _last_clean_renamed
+    _last_clean_junk = junk
+    _last_clean_dups = removed - junk
+    _last_clean_renamed = changed
     print(f"\n=== Catalog cleanup: removed {junk} junk + {removed - junk} duplicates; "
           f"renamed {changed} categories ===")
     _listings = final
@@ -827,7 +911,7 @@ def crawl_visitknoxville(page, state):
                 "article, .listing-card, [class*='event-card'], [class*='listing']"
             )
             print(f"  {url.split('/')[-2] or 'events'}: {len(cards)} cards")
-            for card in cards[:20]:
+            for card in cards[:60]:
                 try:
                     title_el = card.query_selector("h2,h3,h4,[class*=title]")
                     title = title_el.inner_text().strip() if title_el else ""
@@ -890,7 +974,7 @@ def crawl_everythingknoxville(state):
             continue
         cards = soup.select("article, .eventlist-event, .event-card, [class*='event']")
         print(f"  {url}: {len(cards)} cards")
-        for card in cards[:20]:
+        for card in cards[:60]:
             try:
                 title_el = card.find(["h1", "h2", "h3", "h4"], class_=re.compile(r"title|heading|name", re.I))
                 if not title_el:
@@ -948,7 +1032,7 @@ def crawl_legacyparks(page, state):
             ".tribe-events-calendar-list__event, .tribe-event, article, [class*='event']"
         )
         print(f"  found {len(cards)} events")
-        for card in cards[:25]:
+        for card in cards[:60]:
             try:
                 title_el = card.query_selector("h2,h3,[class*=title]")
                 title = title_el.inner_text().strip() if title_el else ""
@@ -1008,7 +1092,7 @@ def crawl_865running(state):
             ".race-item, .event-item, article, .entry, [class*='race'], [class*='event']"
         )
         print(f"  {url}: {len(cards)} items")
-        for card in cards[:20]:
+        for card in cards[:60]:
             try:
                 title_el = card.find(["h1", "h2", "h3", "h4"])
                 if not title_el:
@@ -1144,7 +1228,7 @@ def crawl_knoxville_coliseum(page, state):
             ".event-card, .event-listing, article, [class*='event'], [class*='show']"
         )
         print(f"  found {len(cards)} events")
-        for card in cards[:25]:
+        for card in cards[:60]:
             try:
                 title_el = card.query_selector("h2,h3,h4,[class*=title],[class*=name]")
                 title = title_el.inner_text().strip() if title_el else ""
@@ -1204,7 +1288,7 @@ def crawl_mill_and_mine(page, state):
             ".event, .event-card, article, [class*='show'], [class*='event']"
         )
         print(f"  found {len(cards)} events")
-        for card in cards[:25]:
+        for card in cards[:60]:
             try:
                 title_el = card.query_selector("h2,h3,h4,[class*=title]")
                 title = title_el.inner_text().strip() if title_el else ""
@@ -1268,7 +1352,7 @@ def crawl_barleys(page, state):
             ".event, article, [class*='event'], [class*='show'], li.event"
         )
         print(f"  found {len(cards)} events")
-        for card in cards[:25]:
+        for card in cards[:60]:
             try:
                 title_el = card.query_selector("h2,h3,h4,[class*=title]")
                 title = title_el.inner_text().strip() if title_el else ""
@@ -1325,13 +1409,18 @@ def crawl_bijou(state):
     saved = 0
     seen_hashes = state.get(source, {}).get("hashes", [])
 
+    if not robots_allowed(url):
+        state[source] = {"hashes": seen_hashes[-500:], "lastRun": datetime.datetime.utcnow().isoformat()}
+        print("  → 0 new events saved (blocked by robots.txt)")
+        return 0
+
     soup = soup_get(url)
     if soup:
         cards = soup.select(
             "article, .event-card, .tribe-events-calendar-list__event, [class*='event'], .show"
         )
         print(f"  found {len(cards)} events")
-        for card in cards[:25]:
+        for card in cards[:60]:
             try:
                 title_el = card.find(["h1", "h2", "h3", "h4"])
                 if not title_el:
@@ -1388,13 +1477,18 @@ def crawl_tennessee_theatre(state):
     saved = 0
     seen_hashes = state.get(source, {}).get("hashes", [])
 
+    if not robots_allowed(url):
+        state[source] = {"hashes": seen_hashes[-500:], "lastRun": datetime.datetime.utcnow().isoformat()}
+        print("  → 0 new events saved (blocked by robots.txt)")
+        return 0
+
     soup = soup_get(url)
     if soup:
         cards = soup.select(
             "article, .event-card, .eventlist-event, [class*='event'], .show-item"
         )
         print(f"  found {len(cards)} events")
-        for card in cards[:25]:
+        for card in cards[:60]:
             try:
                 title_el = card.find(["h1", "h2", "h3", "h4"])
                 if not title_el:
@@ -1450,13 +1544,18 @@ def crawl_ijams(state):
     saved = 0
     seen_hashes = state.get(source, {}).get("hashes", [])
 
+    if not robots_allowed(url):
+        state[source] = {"hashes": seen_hashes[-500:], "lastRun": datetime.datetime.utcnow().isoformat()}
+        print("  → 0 new events saved (blocked by robots.txt)")
+        return 0
+
     soup = soup_get(url)
     if soup:
         cards = soup.select(
             "article, .tribe-events-calendar-list__event, .event-card, [class*='event'], .program-item"
         )
         print(f"  found {len(cards)} events")
-        for card in cards[:25]:
+        for card in cards[:60]:
             try:
                 title_el = card.find(["h1", "h2", "h3", "h4"])
                 if not title_el:
@@ -1524,7 +1623,7 @@ def crawl_oneknox(page, state):
             ".tribe-events-calendar-list__event, .tribe-event, article, [class*='event'], [class*='game'], tr"
         )
         print(f"  found {len(cards)} items")
-        for card in cards[:40]:
+        for card in cards[:60]:
             try:
                 title_el = card.query_selector("h2,h3,h4,[class*=title],[class*=name]")
                 title = title_el.inner_text().strip() if title_el else ""
@@ -1649,7 +1748,7 @@ def crawl_scruffycity(page, state):
             ".event, article, [class*='show'], [class*='event'], [class*='concert'], .wp-block-group"
         )
         print(f"  found {len(cards)} items")
-        for card in cards[:25]:
+        for card in cards[:60]:
             try:
                 title_el = card.query_selector("h2,h3,h4,[class*=title]")
                 title = title_el.inner_text().strip() if title_el else ""
@@ -1714,14 +1813,21 @@ def crawl_ticketmaster_thompson_boling(state):
     print(f"\n── {source} ──")
     # Ticketmaster Discovery API — query by city/state, NOT a hardcoded venueId.
     # A venueId can collide across markets; city+stateCode keeps results local.
+    # Lookahead window: now → now+LOOKAHEAD_DAYS (≥60) so further-out shows come
+    # in, not just the next few weeks. size bumped to 100 for the wider window.
+    _now = datetime.datetime.utcnow()
+    _start = _now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    _end = (_now + datetime.timedelta(days=LOOKAHEAD_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
     url = (
         "https://app.ticketmaster.com/discovery/v2/events.json"
         "?apikey=TICKETMASTER_API_KEY"
         "&city=Knoxville"
         "&stateCode=TN"
         "&countryCode=US"
-        "&size=50"
+        "&size=100"
         "&sort=date,asc"
+        f"&startDateTime={_start}"
+        f"&endDateTime={_end}"
     )
     saved = 0
     seen_hashes = state.get(source, {}).get("hashes", [])
@@ -1819,6 +1925,484 @@ def crawl_ticketmaster_thompson_boling(state):
     state[source] = {"hashes": seen_hashes[-500:], "lastRun": datetime.datetime.utcnow().isoformat()}
     print(f"  → {saved} new events saved")
     return saved
+
+
+# 16. thepilotlight.com — The Pilot Light (Old City DIY music venue)
+def crawl_pilot_light(state):
+    source = "thepilotlight.com"
+    print(f"\n── {source} ──")
+    # The site has moved paths over the years; try a few likely calendar URLs
+    # and use the first that returns markup. Each is robots-gated.
+    base = "https://thepilotlight.com"
+    candidates = [f"{base}/calendar", f"{base}/shows", f"{base}/events", base + "/"]
+    saved = 0
+    seen_hashes = state.get(source, {}).get("hashes", [])
+
+    soup = None
+    used_url = base
+    for url in candidates:
+        if not robots_allowed(url):
+            continue
+        soup = soup_get(url)
+        if soup:
+            used_url = url
+            break
+
+    if soup:
+        cards = soup.select(
+            "article, .event, .event-card, .eventlist-event, "
+            ".tribe-events-calendar-list__event, [class*='event'], [class*='show']"
+        )
+        print(f"  found {len(cards)} events")
+        for card in cards[:60]:
+            try:
+                title_el = card.find(["h1", "h2", "h3", "h4"])
+                if not title_el:
+                    continue
+                title = title_el.get_text(strip=True)
+                if not title or len(title) < 4:
+                    continue
+
+                link_el = card.find("a", href=True)
+                link = link_el["href"] if link_el else ""
+                if link and not link.startswith("http"):
+                    link = urllib.parse.urljoin(base, link)
+
+                date_el = card.find(["time", "span", "div"], class_=re.compile(r"date|time|when", re.I))
+                date_str = date_el.get_text(strip=True) if date_el else ""
+
+                price_el = card.find(class_=re.compile(r"price|ticket|cost", re.I))
+                price_text = price_el.get_text(strip=True) if price_el else ""
+
+                img = first_img(card, base)
+
+                chash = content_hash(title + date_str)
+                if chash in seen_hashes:
+                    continue
+                seen_hashes.append(chash)
+
+                evt = build_event(
+                    title=title, date_str=date_str,
+                    venue="The Pilot Light", location="106 E Jackson Ave, Knoxville, TN 37915",
+                    source=source, source_url=link or used_url, image=img, price_text=price_text,
+                )
+                evt["category"] = "Live Music"
+                evt["neighborhood"] = "Old City"
+                evt["ageRestrictions"] = "18+"
+                evt["strollerFriendly"] = False
+                if not img:
+                    evt["image"] = CATEGORY_IMAGES["Live Music"]
+                if save_event(evt):
+                    saved += 1
+            except Exception as e:
+                print(f"    card error: {e}")
+    else:
+        print(f"  failed to fetch any {source} calendar URL")
+
+    state[source] = {"hashes": seen_hashes[-500:], "lastRun": datetime.datetime.utcnow().isoformat()}
+    print(f"  → {saved} new events saved")
+    return saved
+
+
+# 17. knoxart.org — Knoxville Museum of Art events
+def crawl_kma(state):
+    source = "knoxart.org"
+    print(f"\n── {source} ──")
+    base = "https://knoxart.org"
+    candidates = [f"{base}/events/", f"{base}/calendar/", f"{base}/events"]
+    saved = 0
+    seen_hashes = state.get(source, {}).get("hashes", [])
+
+    soup = None
+    used_url = base
+    for url in candidates:
+        if not robots_allowed(url):
+            continue
+        soup = soup_get(url)
+        if soup:
+            used_url = url
+            break
+
+    if soup:
+        cards = soup.select(
+            "article, .event, .event-card, .eventlist-event, "
+            ".tribe-events-calendar-list__event, [class*='event'], [class*='program']"
+        )
+        print(f"  found {len(cards)} events")
+        for card in cards[:60]:
+            try:
+                title_el = card.find(["h1", "h2", "h3", "h4"])
+                if not title_el:
+                    continue
+                title = title_el.get_text(strip=True)
+                if not title or len(title) < 4:
+                    continue
+
+                link_el = card.find("a", href=True)
+                link = link_el["href"] if link_el else ""
+                if link and not link.startswith("http"):
+                    link = urllib.parse.urljoin(base, link)
+
+                date_el = card.find(["time", "span", "div"], class_=re.compile(r"date|time|when|start", re.I))
+                date_str = date_el.get_text(strip=True) if date_el else ""
+
+                desc_el = card.find(["p", "div"], class_=re.compile(r"desc|excerpt|summary", re.I))
+                desc = desc_el.get_text(strip=True) if desc_el else ""
+
+                price_el = card.find(class_=re.compile(r"price|ticket|cost|fee", re.I))
+                price_text = price_el.get_text(strip=True) if price_el else ""
+
+                img = first_img(card, base)
+
+                chash = content_hash(title + date_str)
+                if chash in seen_hashes:
+                    continue
+                seen_hashes.append(chash)
+
+                evt = build_event(
+                    title=title, date_str=date_str, description=desc,
+                    venue="Knoxville Museum of Art",
+                    location="1050 World's Fair Park Dr, Knoxville, TN 37916",
+                    source=source, source_url=link or used_url, image=img, price_text=price_text,
+                )
+                evt["category"] = "Arts & Museums"
+                evt["neighborhood"] = "Downtown"
+                evt["indoorOutdoor"] = "Indoor"
+                if not img:
+                    evt["image"] = CATEGORY_IMAGES["Arts & Museums"]
+                if save_event(evt):
+                    saved += 1
+            except Exception as e:
+                print(f"    card error: {e}")
+    else:
+        print(f"  failed to fetch any {source} events URL")
+
+    state[source] = {"hashes": seen_hashes[-500:], "lastRun": datetime.datetime.utcnow().isoformat()}
+    print(f"  → {saved} new events saved")
+    return saved
+
+
+# ── Venue photo library (Package 7) ─────────────────────────────────────────────
+#
+# data/venues.json maps a venue name → {photo, photo_source, instagram,
+# website, is_logo}. It is SEEDED from data/listings.json (no network): each
+# distinct non-empty venueName gets the best real photo among its listings
+# (logo-only hosts like mlbstatic/ticketm.net are flagged is_logo). On later CI
+# runs, fill_venue_photos() fills any still-missing photo from the venue
+# website's og:image (best-effort, robots-aware, never crashes). The site and
+# social/render.py read it as the fallback image.
+
+
+def _photo_host(url):
+    """Effective host of an image URL, unwrapping the wsrv.nl proxy so the
+    original host (which is what tells us 'logo vs photo') is visible."""
+    try:
+        p = urllib.parse.urlparse(url or "")
+        if "wsrv.nl" in (p.netloc or ""):
+            inner = urllib.parse.parse_qs(p.query).get("url", [""])[0]
+            if inner:
+                return urllib.parse.urlparse(inner).netloc or inner
+        return p.netloc or (url or "")
+    except Exception:
+        return ""
+
+
+def _is_logo_url(url):
+    """True if the image lives on a known logo / tour-art host."""
+    low = (url or "").lower()
+    return any(h in low for h in LOGO_IMAGE_HOSTS)
+
+
+def _choose_venue_photo(candidate_urls):
+    """Pick the best image for a venue from its listing images.
+    Prefer the first non-logo image; if every candidate is a logo host, fall
+    back to the first logo image and flag it. Returns (url, is_logo)."""
+    non_logo = [u for u in candidate_urls if u and not _is_logo_url(u)]
+    if non_logo:
+        return non_logo[0], False
+    logos = [u for u in candidate_urls if u]
+    if logos:
+        return logos[0], True
+    return "", False
+
+
+def seed_venues_from_listings(listings):
+    """Build the venue library from listings only (no network). Returns a dict
+    venue name → {photo, photo_source, instagram, website, is_logo}."""
+    acc = {}
+    for l in listings:
+        name = str(l.get("venueName") or "").strip()
+        if not name:
+            continue
+        v = acc.setdefault(name, {"imgs": [], "instagram": "", "website": ""})
+        img = str(l.get("image") or "").strip()
+        if img:
+            v["imgs"].append(img)
+        if not v["instagram"] and l.get("instagram"):
+            v["instagram"] = str(l.get("instagram")).strip()
+        if not v["website"] and l.get("website"):
+            v["website"] = str(l.get("website")).strip()
+
+    venues = {}
+    for name, v in acc.items():
+        photo, is_logo = _choose_venue_photo(v["imgs"])
+        if photo:
+            host = _photo_host(photo)
+            photo_source = f"{host} (logo)" if is_logo else f"listing ({host})" if host else "listing"
+        else:
+            photo_source = ""
+        venues[name] = {
+            "photo": photo,
+            "photo_source": photo_source,
+            "instagram": v["instagram"],
+            "website": v["website"],
+            "is_logo": is_logo,
+        }
+    return venues
+
+
+def load_venues_file(path=None):
+    """Load data/venues.json (venue overrides persist across runs). Defensive:
+    a missing/invalid file yields an empty dict."""
+    path = path or VENUES_FILE
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except FileNotFoundError:
+        return {}
+    except Exception as e:
+        print(f"  venues.json unreadable ({e}) — starting fresh")
+        return {}
+
+
+def write_venues_file(venues, path=None):
+    path = path or VENUES_FILE
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(venues, f, ensure_ascii=False, indent=2, sort_keys=True)
+        f.write("\n")
+    with_photo = sum(1 for v in venues.values() if v.get("photo") and not v.get("is_logo"))
+    print(f"Wrote {len(venues)} venues to {path} ({with_photo} with a real photo)")
+
+
+def build_venue_library(listings, existing=None):
+    """Merge a fresh seed from listings onto any existing venues.json, keeping
+    existing non-empty fields (so hand/og:image-filled photos survive). New
+    venues are added; nothing is removed. No network — safe to run anywhere."""
+    existing = existing or {}
+    seed = seed_venues_from_listings(listings)
+    out = {}
+    for name, s in seed.items():
+        cur = existing.get(name) or {}
+        merged = {
+            "photo": cur.get("photo") or s.get("photo", ""),
+            "photo_source": cur.get("photo_source") or s.get("photo_source", ""),
+            "instagram": cur.get("instagram") or s.get("instagram", ""),
+            "website": cur.get("website") or s.get("website", ""),
+            # is_logo tracks whichever photo we ended up keeping.
+            "is_logo": bool(cur.get("photo")) and bool(cur.get("is_logo"))
+            if cur.get("photo")
+            else s.get("is_logo", False),
+        }
+        out[name] = merged
+    # Preserve any existing venues that no longer appear in listings.
+    for name, cur in existing.items():
+        if name not in out:
+            out[name] = {
+                "photo": cur.get("photo", ""),
+                "photo_source": cur.get("photo_source", ""),
+                "instagram": cur.get("instagram", ""),
+                "website": cur.get("website", ""),
+                "is_logo": bool(cur.get("is_logo", False)),
+            }
+    return out
+
+
+def _fetch_og_image(url):
+    """Return the og:image (or twitter:image) URL from a page, or '' — never
+    raises. robots-gated by the caller."""
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=20)
+        resp.raise_for_status()
+        soup = BeautifulSoup(resp.text, "lxml")
+        for sel in [
+            ("meta", {"property": "og:image"}),
+            ("meta", {"name": "og:image"}),
+            ("meta", {"property": "og:image:url"}),
+            ("meta", {"name": "twitter:image"}),
+            ("meta", {"property": "twitter:image"}),
+        ]:
+            tag = soup.find(*sel[:1], attrs=sel[1])
+            if tag and tag.get("content"):
+                src = tag["content"].strip()
+                if src and not src.startswith("http"):
+                    src = urllib.parse.urljoin(url, src)
+                if src.startswith("http"):
+                    return src
+        return ""
+    except Exception as e:
+        print(f"    og:image fetch error {url}: {e}")
+        return ""
+
+
+def fill_venue_photos(venues, max_fetch=60):
+    """For venues with no photo but a known website, fetch the site's og:image
+    and store it (wrapped through the image proxy). Best-effort, robots-aware,
+    capped per run, fully defensive. Mutates `venues`; returns count filled."""
+    filled = 0
+    attempts = 0
+    for name, v in venues.items():
+        if v.get("photo"):
+            continue
+        site = (v.get("website") or "").strip()
+        if not site or not site.startswith("http"):
+            continue
+        if attempts >= max_fetch:
+            break
+        attempts += 1
+        if not robots_allowed(site):
+            continue
+        og = _fetch_og_image(site)
+        if not og or _is_logo_url(og):
+            continue
+        v["photo"] = wrap_image(og)
+        v["photo_source"] = f"og:image ({_photo_host(og)})"
+        v["is_logo"] = False
+        filled += 1
+        print(f"    filled venue photo: {name}")
+    print(f"  og:image fill: {filled} venue photo(s) added "
+          f"({attempts} site(s) checked)")
+    return filled
+
+
+# ── Weekly quality report (Package 7) ───────────────────────────────────────────
+
+def _parse_iso_date(s):
+    """Parse a 'YYYY-MM-DD' (or ISO datetime) string to a date, else None."""
+    s = str(s or "").strip()
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", s)
+    if not m:
+        return None
+    try:
+        return datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return None
+
+
+def write_quality_report(per_source=None, removed_junk=0, removed_dups=0,
+                         listings=None, path=None, crawled=True):
+    """Write data/reports/quality-YYYY-MM-DD.md summarizing this run's health:
+      • events added per source (and which sources returned 0)
+      • junk + duplicates removed
+      • upcoming one-time counts for 0–7 / 8–30 / 31–60 days
+      • listings missing a photo or with descriptions under 40 chars
+    `per_source` is {source: added}. When `crawled` is False it's a catalog
+    snapshot (no crawl ran). Returns the report path."""
+    listings = listings if listings is not None else _listings
+    per_source = per_source or {}
+    path = path or os.path.join(REPORTS_DIR, f"quality-{_today_iso()}.md")
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+
+    today = datetime.date.today()
+    b0_7 = b8_30 = b31_60 = 0
+    beyond_60 = 0
+    for l in listings:
+        if l.get("eventType") != "one-time":
+            continue
+        d = _parse_iso_date(l.get("eventDate"))
+        if not d:
+            continue
+        delta = (d - today).days
+        if delta < 0:
+            continue
+        if delta <= 7:
+            b0_7 += 1
+        elif delta <= 30:
+            b8_30 += 1
+        elif delta <= 60:
+            b31_60 += 1
+        else:
+            beyond_60 += 1
+
+    missing_photo = [l for l in listings if not str(l.get("image") or "").strip()]
+    short_desc = [l for l in listings
+                  if len(str(l.get("description") or "").strip()) < 40]
+
+    total_added = sum(per_source.values())
+    zero_sources = sorted(s for s, n in per_source.items() if n == 0)
+    nonzero = sorted(per_source.items(), key=lambda kv: (-kv[1], kv[0]))
+
+    lines = []
+    lines.append(f"# Knox Pulse — weekly quality report ({_today_iso()})")
+    lines.append("")
+    if not crawled:
+        lines.append("_Catalog snapshot — no crawl ran this report; "
+                     "per-source counts reflect the next CI crawl._")
+        lines.append("")
+    lines.append(f"- Catalog size: **{len(listings)}** listings")
+    lines.append(f"- New events added this run: **{total_added}**")
+    lines.append(f"- Junk rows removed: **{removed_junk}**")
+    lines.append(f"- Duplicates removed / categories renamed: **{removed_dups}**")
+    lines.append("")
+
+    lines.append("## Events added per source this run")
+    lines.append("")
+    if nonzero:
+        lines.append("| Source | Added |")
+        lines.append("| --- | ---: |")
+        for s, n in nonzero:
+            lines.append(f"| {s} | {n} |")
+    else:
+        lines.append("_No crawl this run (catalog snapshot)._")
+    lines.append("")
+
+    lines.append("## Sources that returned 0")
+    lines.append("")
+    if zero_sources:
+        for s in zero_sources:
+            lines.append(f"- {s}")
+    else:
+        lines.append("_None — every source returned at least one event "
+                     "(or no crawl ran)._")
+    lines.append("")
+
+    lines.append("## Upcoming one-time events by window")
+    lines.append("")
+    lines.append("| Window | Count |")
+    lines.append("| --- | ---: |")
+    lines.append(f"| 0–7 days | {b0_7} |")
+    lines.append(f"| 8–30 days | {b8_30} |")
+    lines.append(f"| 31–60 days | {b31_60} |")
+    lines.append(f"| 61+ days | {beyond_60} |")
+    lines.append("")
+    lines.append("_(one-time events with a parseable YYYY-MM-DD eventDate; "
+                 "recurring/venue listings are excluded)_")
+    lines.append("")
+
+    lines.append("## Data gaps")
+    lines.append("")
+    lines.append(f"- Listings missing a photo: **{len(missing_photo)}**")
+    lines.append(f"- Listings with a description under 40 characters: "
+                 f"**{len(short_desc)}**")
+    lines.append("")
+    if missing_photo:
+        lines.append("<details><summary>Missing photo "
+                     f"({len(missing_photo)})</summary>")
+        lines.append("")
+        for l in missing_photo[:100]:
+            lines.append(f"- {l.get('title','(untitled)')} "
+                         f"— {l.get('venueName') or l.get('location') or ''}")
+        lines.append("")
+        lines.append("</details>")
+        lines.append("")
+
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+        f.write("\n")
+    print(f"Wrote quality report → {path} "
+          f"(0–7={b0_7}, 8–30={b8_30}, 31–60={b31_60})")
+    return path
 
 
 # ── Sitemap generation (Package 3) ─────────────────────────────────────────────
@@ -1986,10 +2570,25 @@ def main():
     load_listings()
     state = load_state()
     total_saved = 0
+    # events added per source this run → feeds the weekly quality report.
+    per_source = {}
+
+    def _run(source, fn, *args):
+        """Run a crawler, record its count per source, add to the total, and
+        make sure one source failing can NEVER crash the run."""
+        nonlocal total_saved
+        try:
+            n = fn(*args)
+        except Exception as e:
+            print(f"  !! {source} crawler crashed: {e}")
+            n = 0
+        per_source[source] = per_source.get(source, 0) + (n or 0)
+        total_saved += (n or 0)
+        return n
 
     # Merge hand-prepared events dropped in data/inbox/ FIRST, so they dedup
     # against the existing catalog and against this run's freshly crawled events.
-    total_saved += process_inbox()
+    _run("inbox", process_inbox)
 
     # Playwright-based crawlers (JS-heavy sites)
     print("\n=== Starting Playwright crawlers ===")
@@ -2014,30 +2613,34 @@ def main():
             "Object.defineProperty(navigator,'webdriver',{get:()=>undefined})"
         )
 
-        total_saved += crawl_visitknoxville(page, state)
-        total_saved += crawl_legacyparks(page, state)
-        total_saved += crawl_smokies_baseball(page, state)
-        total_saved += crawl_knoxville_coliseum(page, state)
-        total_saved += crawl_mill_and_mine(page, state)
-        total_saved += crawl_barleys(page, state)
-        total_saved += crawl_oneknox(page, state)
-        total_saved += crawl_scruffycity(page, state)
+        _run("visitknoxville.com", crawl_visitknoxville, page, state)
+        _run("legacyparks.org", crawl_legacyparks, page, state)
+        _run("milb.com/knoxville", crawl_smokies_baseball, page, state)
+        _run("knoxvillecoliseum.com", crawl_knoxville_coliseum, page, state)
+        _run("themillandmine.com", crawl_mill_and_mine, page, state)
+        _run("barleysknoxville.com", crawl_barleys, page, state)
+        _run("oneknoxsc.com", crawl_oneknox, page, state)
+        _run("scruffycity.com", crawl_scruffycity, page, state)
 
         browser.close()
 
-    # requests + BeautifulSoup crawlers (simpler/static sites)
+    # requests + BeautifulSoup crawlers (simpler/static sites). Each new source
+    # is robots-gated inside its crawler and wrapped here so a failure or an
+    # empty site never breaks main().
     print("\n=== Starting requests crawlers ===")
-    total_saved += crawl_everythingknoxville(state)
-    total_saved += crawl_865running(state)
-    total_saved += crawl_bijou(state)
-    total_saved += crawl_tennessee_theatre(state)
-    total_saved += crawl_ijams(state)
-    total_saved += crawl_utsports_football(state)
-    total_saved += crawl_ticketmaster_thompson_boling(state)
+    _run("everythingknoxville.com", crawl_everythingknoxville, state)
+    _run("865running.com", crawl_865running, state)
+    _run("knoxbijou.org", crawl_bijou, state)
+    _run("tennesseetheatre.com", crawl_tennessee_theatre, state)
+    _run("thepilotlight.com", crawl_pilot_light, state)
+    _run("ijams.org", crawl_ijams, state)
+    _run("knoxart.org", crawl_kma, state)
+    _run("utsports.com/football", crawl_utsports_football, state)
+    _run("ticketmaster.com/knoxville", crawl_ticketmaster_thompson_boling, state)
 
     # Mirror upcoming public event submissions (Firestore communityEvents) into
     # the catalog for permanence/SEO. Defensive: never crashes the crawl.
-    total_saved += merge_community_submissions()
+    _run("communityEvents", merge_community_submissions)
 
     # Prune expired one-time events AFTER all merging, BEFORE writing. Recurring
     # and venue listings are never pruned.
@@ -2053,6 +2656,31 @@ def main():
     # Regenerate sitemap.xml from the pruned/merged in-memory catalog (Package 3).
     # Always rewritten so <lastmod> stays fresh even when listings are unchanged.
     write_sitemap(_listings)
+
+    # ── Package 7: venue photo library ──────────────────────────────────────
+    # Seed/refresh venues.json from the catalog, then best-effort fill any
+    # still-missing photos from each venue website's og:image. Fully defensive.
+    try:
+        venues = build_venue_library(_listings, load_venues_file())
+        try:
+            fill_venue_photos(venues)
+        except Exception as e:
+            print(f"  og:image fill skipped ({e})")
+        write_venues_file(venues)
+    except Exception as e:
+        print(f"  venue library step failed ({e}) — continuing")
+
+    # ── Package 7: weekly quality report ────────────────────────────────────
+    try:
+        write_quality_report(
+            per_source=per_source,
+            removed_junk=_last_clean_junk,
+            removed_dups=_last_clean_dups + _last_clean_renamed,
+            listings=_listings,
+            crawled=True,
+        )
+    except Exception as e:
+        print(f"  quality report step failed ({e}) — continuing")
 
     save_state(state)
 

@@ -1208,6 +1208,11 @@ try {
 // (the single source of truth, also consumed by the SSR middleware).
 let LISTINGS = [];
 
+// Venue photo library (Package 7) — venue name → {photo, photo_source, ...}.
+// Loaded defensively from /data/venues.json; if the file is absent or the
+// fetch fails, VENUES stays {} and image behavior is EXACTLY as before.
+let VENUES = {};
+
 // ============================================================
 // ACTIVITY-BASED IMAGE FALLBACK
 // When a listing (built-in without a specific photo, or a
@@ -1236,7 +1241,17 @@ const ACTIVITY_IMG = {
 };
 // Resolve the best image for any listing: explicit photo first,
 // then category fallback. Returns '' to signal "use emoji".
-function imgSrc(l){ return (l && (l.image || ACTIVITY_IMG[l.category])) || ''; }
+// Venue photo fallback: when a listing has no own image, use the venue's photo
+// from /data/venues.json (Package 7) before any category stock image. Guarded —
+// a missing/empty VENUES map just yields '', so the chain below is unchanged.
+function venuePhoto(l){
+  try{
+    const v = l && l.venueName && VENUES[l.venueName];
+    if(v && v.photo) return v.photo;
+  }catch(e){}
+  return '';
+}
+function imgSrc(l){ return (l && (l.image || venuePhoto(l) || ACTIVITY_IMG[l.category])) || ''; }
 
 // ── Event slug (MUST stay byte-for-byte in sync with functions/_shared/slug.js) ──
 // This is a duplicate of the server module's algorithm so client links match the
@@ -3185,8 +3200,21 @@ async function loadListings(){
   }catch(e){ console.warn('listings.json fetch failed — using cache.', e); }
   try{ const c=JSON.parse(localStorage.getItem('kp_listings')||'[]'); if(c.length) LISTINGS=c; }catch(e){}
 }
+// Load the optional venue photo library (Package 7). Best-effort: any failure
+// (missing file, network/parse error) leaves VENUES={} so image behavior is
+// exactly as before. Never throws.
+async function loadVenues(){
+  try{
+    const res=await fetch('/data/venues.json',{cache:'no-cache'});
+    if(res.ok){
+      const data=await res.json();
+      if(data&&typeof data==='object'&&!Array.isArray(data)) VENUES=data;
+    }
+  }catch(e){ /* venues.json is optional — ignore */ }
+}
 (async function boot(){
   await loadListings();
+  try{ await loadVenues(); }catch(e){}
   try{const _fd=document.getElementById('f-date');if(_fd){_fd.min=todayStr();}}catch(e){}
   try{applyFilters();}catch(e){console.error('applyFilters init error:',e);}
   try{injectListingsJsonLd();}catch(e){}
