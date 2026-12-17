@@ -15,6 +15,80 @@
  */
 import { slugFor, findListingBySlug } from './_shared/slug.js';
 import { esc } from './_shared/occurrence.js';
+import { slugifyName } from './_shared/page.js';
+
+// ── Legacy ?event=<id> → closest live page ────────────────────────────────────
+// Google has ~576 indexed /?event=<id> URLs, many for events that have since
+// expired and been pruned from the catalog. Every one must 301 to a real page
+// (never fall through to the 200 SPA, which Google reads as a soft-404). When
+// the id still resolves we send it to /events/<slug>; otherwise we infer the
+// closest live page from the id string itself (the import_* ids carry the
+// venue/title) and only ever target pages that exist.
+
+// Generic words that shouldn't drive a venue/neighborhood/category match.
+const REDIR_STOP = new Set([
+  'the','and','for','with','featuring','feat','presents','vs','plus','at','of','a','an','in','on','to',
+  'knoxville','knox','event','events','live','night','nights','day','days','show','shows','tour','cal',
+]);
+// Category keyword → collection page (all collection routes always return 200).
+const REDIR_CATEGORY = [
+  [/\b(music|concert|band|dj|jazz|blues|bluegrass|symphony|orchestra|songwriter|acoustic|rock|indie|punk|metal|rap|hiphop|hip-hop|karaoke|open-mic|open mic)\b/, '/live-music'],
+  [/\b(kid|kids|family|families|toddler|stroller|storytime|child|children|puppet)\b/, '/with-kids'],
+  [/\b(comedy|standup|stand-up|improv|date|romantic|wine|cocktail|dinner|brunch|tasting|drag)\b/, '/date-night'],
+  [/\bfree\b/, '/free'],
+];
+
+/** Turn a legacy event id into lowercase keyword text (strip prefixes/dates/hashes). */
+function redirTokensText(id) {
+  let t = String(id || '').toLowerCase();
+  t = t.replace(/^(import|crawled|org|custom)[_-]/, '');     // id prefixes
+  t = t.replace(/[_-]cal$/, '');                             // trailing _cal
+  t = t.replace(/\b\d{4}[_-]?\d{2}[_-]?\d{2}\b/g, ' ');      // YYYYMMDD / YYYY-MM-DD
+  t = t.replace(/\b[0-9a-f]{8,}\b/g, ' ');                   // hex hashes / long numbers
+  t = t.replace(/[^a-z0-9]+/g, ' ').trim();
+  return t;
+}
+function redirSignificantTokens(text) {
+  return new Set(String(text).split(' ').filter(w => w.length >= 4 && !REDIR_STOP.has(w)));
+}
+
+/**
+ * Closest existing page for an unknown/expired event id. Only returns paths that
+ * resolve: a venue page (needs ≥2 listings), a neighborhood page (≥3), a
+ * collection page (always 200), or /this-weekend as the topical default.
+ */
+function closestPageForUnknownEvent(eventId, listings) {
+  const idText = redirTokensText(eventId);
+  const idTokens = redirSignificantTokens(idText);
+
+  // Qualifying venues (≥2 listings) and neighborhoods (≥3) — mirrors the routes.
+  const venues = new Map(), nbhds = new Map();
+  for (const l of listings) {
+    const v = (l.venueName || '').trim();
+    if (v) { const s = slugifyName(v); const g = venues.get(s) || { name: v, slug: s, n: 0 }; g.n++; venues.set(s, g); }
+    const n = (l.neighborhood || '').trim();
+    if (n) { const s = slugifyName(n); const g = nbhds.get(s) || { name: n, slug: s, n: 0 }; g.n++; nbhds.set(s, g); }
+  }
+
+  const bestMatch = (groups, minN) => {
+    let best = null, bestScore = 0;
+    for (const g of groups.values()) {
+      if (g.n < minN) continue;
+      const nameTokens = redirSignificantTokens(g.slug.replace(/-/g, ' '));
+      let score = 0;
+      for (const w of nameTokens) if (idTokens.has(w)) score += w.length;
+      if (score > bestScore) { bestScore = score; best = g; }
+    }
+    return bestScore >= 4 ? best : null;   // require a real (≥4-char) token hit
+  };
+
+  const venueHit = bestMatch(venues, 2);
+  if (venueHit) return `/venues/${venueHit.slug}`;
+  const nbhdHit = bestMatch(nbhds, 3);
+  if (nbhdHit) return `/neighborhoods/${nbhdHit.slug}`;
+  for (const [re, path] of REDIR_CATEGORY) if (re.test(idText)) return path;
+  return '/this-weekend';                  // topical catch-all (always 200)
+}
 
 // Static-asset extensions we never count as HTML page views (includes .ics).
 const ASSET_EXT_RE = /\.(?:js|css|json|png|jpg|jpeg|webp|svg|ico|xml|txt|webmanifest|map|ics)$/i;
@@ -161,7 +235,9 @@ export async function onRequest(context) {
     }
   }
 
-  // Legacy ?event=<id>: 301-redirect to the canonical /events/<slug> page.
+  // Legacy ?event=<id>: 301-redirect to the canonical /events/<slug> page when
+  // the id still resolves, otherwise to the closest live page (never fall
+  // through to the 200 SPA, which Google treats as a soft-404).
   try {
     const dataResp = await env.ASSETS.fetch(
       new Request(new URL('/data/listings.json', url.origin).toString())
@@ -169,15 +245,16 @@ export async function onRequest(context) {
     const listings = await dataResp.json();
     const listing = listings.find(l => l.id === eventId);
 
-    // Unknown id → fall through to normal handling (never break old links).
-    if (!listing) return next();
+    const location = listing
+      ? `/events/${slugFor(listing)}`
+      : closestPageForUnknownEvent(eventId, listings);
 
-    const location = `/events/${slugFor(listing)}`;
     return new Response(null, {
       status: 301,
       headers: { 'Location': location, 'Cache-Control': 'public, max-age=300, s-maxage=3600' },
     });
   } catch {
+    // Last-resort safety only: if the data fetch itself throws, don't error.
     return next();
   }
 }
