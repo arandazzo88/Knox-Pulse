@@ -1,0 +1,53 @@
+name: Thursday Newsletter
+
+on:
+  schedule:
+    # Wednesdays 18:00 America/New_York. GitHub cron is UTC.
+    # 0 23 * * 3 = 23:00 UTC Wed = 18:00 EST (winter). During EDT (summer) this
+    # fires at 19:00 ET; the broadcast is scheduled by send.py for Thursday
+    # 07:00 America/New_York regardless, so the one-hour DST drift is harmless.
+    - cron: '0 23 * * 3'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Build the HTML only; never call Kit (no broadcast).'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  newsletter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Build the email
+        run: python3 newsletter/build.py
+
+      - name: Send to Kit (no-op without KIT_API_KEY or in dry-run)
+        env:
+          KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
+          # Optional overrides; omit to send to all subscribers with the
+          # account default template.
+          KIT_EMAIL_TEMPLATE_ID: ${{ vars.KIT_EMAIL_TEMPLATE_ID }}
+          KIT_SEGMENT_ID: ${{ vars.KIT_SEGMENT_ID }}
+          KIT_TAG_ID: ${{ vars.KIT_TAG_ID }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python3 newsletter/send.py --dry-run
+          else
+            python3 newsletter/send.py
+          fi

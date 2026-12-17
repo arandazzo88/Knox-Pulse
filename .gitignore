@@ -3,6 +3,9 @@ node_modules/
 package-lock.json
 package.json
 
+# Generated Thursday-email HTML (built in CI each week; never source).
+newsletter/out/
+
 # Local Cloudflare config — never commit a real wrangler.toml (see wrangler.toml.example).
 wrangler.toml
 .dev.vars
