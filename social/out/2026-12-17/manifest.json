@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T10:58:36.037802-05:00",
+  "generated_at": "2026-12-17T11:03:39.956405-05:00",
   "date": "2026-12-17",
   "timezone": "America/New_York",
   "day_type": "weekday",
@@ -9,17 +9,17 @@
       "time": "12:00",
       "network_type": "post",
       "image_url": "https://www.theknoxpulse.com/social/out/2026-12-17/roundup.png",
-      "caption": "Your Knoxville week ahead 🎶\n\nToday: City Zoo & Wildlife · 9 AM @zooknoxville\nToday: Regional History Museum · 9 AM\nToday: Live Theater & Broadway Shows · 10 AM @tntheatre\nToday: Live Concerts & Touring Acts · 10 AM @bijoutheatre\nToday: Live Music Concerts · 10 AM @themillandmine\nToday: Tennessee Riverwalk · 10 AM\nToday: Sunsphere & World's Fair Park · 10 AM\nToday: Clingmans Dome Sunrise Hike · 10 AM\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
+      "caption": "Your Knoxville week ahead 🎶\n\nToday: \"Where's Waldo\" Scavenger Hunt · 10 AM @downtownknox\nToday: Blue Plate Special (Free Live Music) · 12 PM @wdvx\nToday: $1 Nigiri & Yakitori Specials · 3 PM @fintwoknox\nToday: $3 Beers & $1.50 Tacos Daily · 3 PM @balterbeerworks\nToday: Samantha Fish with Cedric Burnside & Daddy Long Legs · 7:30 PM\nToday: Maylene & The Sons of Disaster with Across Five Aprils · 7:30 PM\nTomorrow: Knoxville Symphony Orchestra Holiday Concert · 7:30 PM\nTomorrow: First Bass x Planet Doom · 8 PM\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
       "title": "This week in Knoxville",
       "event_ids": [
-        "zoo-knoxville",
-        "east-tn-history",
-        "tennessee-theatre",
-        "bijou-theatre",
-        "mill-and-mine",
-        "tennessee-riverwalk",
-        "sunsphere",
-        "clingmans"
+        "import_found_waldo_knox_scavenger_hunt_20260701",
+        "wdvx",
+        "fin-two-happy-hour",
+        "balter-happy-hour",
+        "import_samantha_fish_with_cedric_burnside_daddy_long_legs_20261217_oz",
+        "import_maylene_the_sons_of_disaster_with_across_five_aprils_20261217_oz",
+        "import_knoxville_symphony_orchestra_holiday_concert_20261218_oz",
+        "import_first_bass_x_planet_doom_20261218_ig"
       ],
       "file": "roundup.png"
     },
@@ -28,10 +28,10 @@
       "time": "11:30",
       "network_type": "story",
       "image_url": "https://www.theknoxpulse.com/social/out/2026-12-17/story-1.png",
-      "caption": "On deck in Knoxville 🎶\n\nTomorrow: THIS WEEKEND · 12 PM\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
-      "title": "THIS WEEKEND",
+      "caption": "On deck in Knoxville 🎶\n\nTomorrow: Dinosaur Adventure - Knoxville, TN Dec 2026 · 12 PM\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
+      "title": "Dinosaur Adventure - Knoxville, TN Dec 2026",
       "event_ids": [
-        "crawled_df78c78fbcca"
+        "crawled_9995722d5630"
       ],
       "file": "story-1.png"
     },
@@ -40,10 +40,10 @@
       "time": "15:00",
       "network_type": "story",
       "image_url": "https://www.theknoxpulse.com/social/out/2026-12-17/story-2.png",
-      "caption": "On deck in Knoxville 🎶\n\nTomorrow: Dinosaur Adventure - Knoxville, TN Dec 2026 · 12 PM\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
-      "title": "Dinosaur Adventure - Knoxville, TN Dec 2026",
+      "caption": "On deck in Knoxville 🎶\n\nTomorrow: Swing Dance Night · 7 PM\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
+      "title": "Swing Dance Night",
       "event_ids": [
-        "crawled_9995722d5630"
+        "knoxville-swing-dance"
       ],
       "file": "story-2.png"
     },
@@ -52,10 +52,10 @@
       "time": "19:00",
       "network_type": "story",
       "image_url": "https://www.theknoxpulse.com/social/out/2026-12-17/story-3.png",
-      "caption": "On deck in Knoxville 🎶\n\nTomorrow: WDVX Big Plate Special: Milk Man & the Big Band · 12 PM\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
-      "title": "WDVX Big Plate Special: Milk Man & the Big Band",
+      "caption": "On deck in Knoxville 🎶\n\nTomorrow: Tennessee Terror Corps Presents: Ole Mic Odd, Tan Tan & More · 8 PM\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
+      "title": "Tennessee Terror Corps Presents: Ole Mic Odd, Tan Tan & More",
       "event_ids": [
-        "import_wdvx_big_plate_special_milk_man_the_big_band_20261218_oz"
+        "import_tennessee_terror_corps_presents_ole_mic_odd_tan_tan_more_20261218_ig"
       ],
       "file": "story-3.png"
     },
@@ -64,17 +64,17 @@
       "time": "12:30",
       "network_type": "reel",
       "image_url": "https://www.theknoxpulse.com/social/out/2026-12-17/reel.mp4",
-      "caption": "Your Knoxville weekend 🎶\n\nToday: Regional History Museum · 9 AM\nToday: City Zoo & Wildlife · 9 AM @zooknoxville\nToday: Live Theater & Broadway Shows · 10 AM @tntheatre\nToday: Live Concerts & Touring Acts · 10 AM @bijoutheatre\nToday: Live Music Concerts · 10 AM @themillandmine\nToday: Urban Nature Preserve & Trails · 10 AM @ijamsnaturecenter\nToday: Tennessee Riverwalk · 10 AM\nToday: Sunsphere & World's Fair Park · 10 AM\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
+      "caption": "Your Knoxville weekend 🎶\n\nToday: \"Where's Waldo\" Scavenger Hunt · 10 AM @downtownknox\nToday: Blue Plate Special (Free Live Music) · 12 PM @wdvx\nToday: Guide to First Friday · 12 PM\nToday: $1 Nigiri & Yakitori Specials · 3 PM @fintwoknox\nToday: $3 Beers & $1.50 Tacos Daily · 3 PM @balterbeerworks\nToday: Half Off Apps & $5 Wells Daily · 4 PM\nToday: $3 Drafts & Prosecco Happy Hour · 4 PM @marblecitymarket\nToday: Monthly Mixer · 5:30 PM\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
       "title": "Your Knoxville weekend",
       "event_ids": [
-        "east-tn-history",
-        "zoo-knoxville",
-        "tennessee-theatre",
-        "bijou-theatre",
-        "mill-and-mine",
-        "ijams",
-        "tennessee-riverwalk",
-        "sunsphere"
+        "import_found_waldo_knox_scavenger_hunt_20260701",
+        "wdvx",
+        "crawled_b95dccad94d6",
+        "fin-two-happy-hour",
+        "balter-happy-hour",
+        "tupelo-honey-happy-hour",
+        "marble-city-happy-hour",
+        "knoxville-young-professionals"
       ],
       "file": "reel.mp4"
     }
