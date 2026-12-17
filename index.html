@@ -714,7 +714,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <option>Fitness &amp; Wellness</option>
         <option>Tours &amp; Experiences</option>
         <option>Film &amp; Cinema</option>
-        <option>Community &amp; Civic</option>
+        <option>Community &amp; Social</option><option>Food &amp; Drink</option><option>Family &amp; Kids</option>
         <option>Happy Hour &amp; Specials</option>
       </select>
     </div>
@@ -972,7 +972,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <option>Outdoor &amp; Nature</option><option>Arts &amp; Museums</option>
         <option>Markets</option><option>Theater &amp; Performance</option>
         <option>Fitness &amp; Wellness</option><option>Tours &amp; Experiences</option>
-        <option>Film &amp; Cinema</option><option>Community &amp; Civic</option>
+        <option>Film &amp; Cinema</option><option>Community &amp; Social</option><option>Food &amp; Drink</option><option>Family &amp; Kids</option>
         <option>Happy Hour &amp; Specials</option>
       </select>
     </div>
@@ -1214,7 +1214,7 @@ const ACTIVITY_IMG = {
   'Trivia & Games': 'https://wsrv.nl/?url=https%3A%2F%2Fgypsycircuscider.com%2Fwp-content%2Fuploads%2F2024%2F10%2FTO.jpg',
   'Fitness & Wellness': 'https://wsrv.nl/?url=https%3A%2F%2Fcommons.wikimedia.org%2Fwiki%2FSpecial%3AFilePath%2FYoga_Class_at_a_Gym.JPG%3Fwidth%3D1000',
   'Happy Hour & Specials': 'https://wsrv.nl/?url=https%3A%2F%2Fwww.marblecitymarket.com%2Fwp-content%2Fuploads%2FMARB_1518_PHOTO_ANGLE-72.jpg'
-  // 'Community & Civic' intentionally unmapped -> shows emoji placeholder
+  // 'Community & Social' intentionally unmapped -> shows emoji placeholder
 };
 // Resolve the best image for any listing: explicit photo first,
 // then category fallback. Returns '' to signal "use emoji".
@@ -1775,7 +1775,7 @@ const CAT_SIGNALS={
   'Fitness & Wellness':['yoga','fitness','workout','gym','meditation','wellness','pilates','aerobics','crossfit','barre','stretching','mindfulness'],
   'Tours & Experiences':['tour','tours','experience','tasting','wine','whiskey','beer','brewery','distillery','food tour','walking tour','ghost tour','history tour','class','workshop','lesson'],
   'Film & Cinema':['film','movie','cinema','screening','documentary','film festival'],
-  'Community & Civic':['community','volunteer','civic','charity','nonprofit','fundraiser','meetup','networking','neighborhood'],
+  'Community & Social':['community','volunteer','civic','charity','nonprofit','fundraiser','meetup','networking','neighborhood'],
   'Happy Hour & Specials':['happy hour','happy hours','specials','bottomless','mimosas','brunch buffet','half price','half off','2 for 1','two for one','well drinks','house wine','drink specials','food specials','prix fixe','buffet','unlimited','discounted'],
 };
 const INTENT_SIGNALS={
@@ -1839,7 +1839,7 @@ function scoreRelevance(l,terms){
   return s;
 }
 
-const CAT_EMOJI_={'Live Music':'🎵','Dancing':'💃','Karaoke':'🎤','Trivia & Games':'🧠','Comedy':'😂','Festivals & Events':'🎉','Sports & Recreation':'⚽','Outdoor & Nature':'🌿','Arts & Museums':'🎨','Markets':'🛍','Theater & Performance':'🎭','Fitness & Wellness':'🧘','Tours & Experiences':'🗺','Film & Cinema':'🎬','Community & Civic':'🤝','Happy Hour & Specials':'🍹'};
+const CAT_EMOJI_={'Live Music':'🎵','Dancing':'💃','Karaoke':'🎤','Trivia & Games':'🧠','Comedy':'😂','Festivals & Events':'🎉','Sports & Recreation':'⚽','Outdoor & Nature':'🌿','Arts & Museums':'🎨','Markets':'🛍','Theater & Performance':'🎭','Fitness & Wellness':'🧘','Tours & Experiences':'🗺','Film & Cinema':'🎬','Community & Social':'🤝','Happy Hour & Specials':'🍹'};
 
 // ─────────────────────────────────────────────────────────────
 
@@ -3297,9 +3297,8 @@ setTimeout(function(){
     <div class="footer-links">
       <a href="https://instagram.com/knoxpulse" target="_blank" rel="noopener">Follow us</a>
       <button onclick="openOrgModal()">Submit an Event</button>
-      <button onclick="openAdminModal()" aria-label="Admin">⚙️ Admin</button>
     </div>
-    <p class="footer-copy">© 2025 Knox Pulse · Knoxville, TN · <a href="mailto:support@theknoxpulse.com" style="color:inherit;">support@theknoxpulse.com</a></p>
+    <p class="footer-copy">© 2026 Knox Pulse · Knoxville, TN · <a href="mailto:support@theknoxpulse.com" style="color:inherit;">support@theknoxpulse.com</a></p>
   </div>
 </footer>
 

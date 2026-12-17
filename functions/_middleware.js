@@ -36,7 +36,7 @@ export async function onRequest(context) {
 
       const ssrBlock = `<noscript><section id="ssr-listings" style="max-width:860px;margin:2rem auto;padding:1rem;font-family:sans-serif;">` +
         `<h1>Knox Pulse — Knoxville Events</h1>` +
-        `<p>Discover ${listings.length} recurring events and activities in Knoxville, TN.</p>` +
+        `<p>${listings.length} Knoxville events, weekly nights out and places to go \u2014 updated every week.</p>` +
         `<ul style="line-height:2;">${items}</ul>` +
         `</section></noscript>`;
 

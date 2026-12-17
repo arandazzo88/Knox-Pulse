@@ -351,6 +351,108 @@ def merge_community_submissions():
 
 # ── Prune expired one-time events ───────────────────────────────────────────────
 
+
+# ── Catalog hygiene (junk rows, duplicates, category names) ────────────────────
+
+# Scraped page chrome that is not an event (section headers, nav, 404 pages).
+JUNK_TITLE_RE = re.compile(
+    r"^\s*(events?|all upcoming events|upcoming events?|event views navigation|"
+    r"events search and views navigation|theater|theatre|community events|"
+    r"submit an event|upcoming events at .*|calendar|load more|view all|"
+    r"page not found|404)\s*[:!.]?\s*$",
+    re.I,
+)
+JUNK_TEXT_RE = re.compile(r"gone on an adventure|page you.re looking for|page not found", re.I)
+
+# One spelling per category, matching the site's filter menu.
+CATEGORY_ALIASES = {
+    "Community & Civic": "Community & Social",
+}
+
+
+def _is_junk(rec):
+    title = str(rec.get("title", "") or "")
+    desc = str(rec.get("description", "") or "")
+    if not title.strip() or JUNK_TITLE_RE.match(title):
+        return True
+    if JUNK_TEXT_RE.search(title) or (len(desc) < 200 and JUNK_TEXT_RE.search(desc)):
+        return True
+    return False
+
+
+def _richness(rec):
+    """Higher = better record to keep when collapsing duplicates."""
+    d = str(rec.get("eventDate", "") or "")
+    return (
+        bool(rec.get("image")),
+        bool(re.match(r"^\d{4}-\d{2}-\d{2}$", d)) or not d,
+        len(str(rec.get("description", "") or "")),
+        bool(rec.get("instagram")),
+        bool(rec.get("lat")),
+    )
+
+
+def clean_catalog():
+    """Drop junk rows, collapse duplicates, normalize category names.
+    - exact duplicate ids: keep the richest copy
+    - recurring/venue listings with the same title at the same place: keep one
+      (one-time events on different dates are NOT duplicates)
+    Returns the number of records removed or changed."""
+    global _listings, _existing_ids
+    before = len(_listings)
+    changed = 0
+    for r in _listings:
+        c = r.get("category")
+        if c in CATEGORY_ALIASES:
+            r["category"] = CATEGORY_ALIASES[c]
+            changed += 1
+
+    kept = [r for r in _listings if not _is_junk(r)]
+    junk = before - len(kept)
+
+    def place(r):
+        loc = str(r.get("venueName") or r.get("location") or "").lower()
+        return re.sub(r"[^a-z0-9]", "", loc)[:40]
+
+    best = {}
+    order = []
+    for r in kept:
+        et = r.get("eventType")
+        if et in ("recurring", "venue"):
+            key = ("R", str(r.get("title", "")).strip().lower(), place(r))
+        else:
+            key = ("ID", r.get("id"), content_key(r))
+        if key not in best:
+            best[key] = r
+            order.append(key)
+        elif _richness(r) > _richness(best[key]):
+            best[key] = r
+    deduped = [best[k] for k in order]
+
+    # A one-time copy of something already listed as recurring at the same
+    # place is redundant (scrapes re-add each week's instance).
+    recurring_keys = {k[1:] for k in order if k[0] == "R"}
+    deduped = [
+        r for r in deduped
+        if r.get("eventType") in ("recurring", "venue")
+        or (str(r.get("title", "")).strip().lower(), place(r)) not in recurring_keys
+    ]
+
+    # Any id still shared after that (e.g. reused import ids) keeps one copy.
+    seen, final = set(), []
+    for r in deduped:
+        if r.get("id") in seen:
+            continue
+        seen.add(r.get("id"))
+        final.append(r)
+
+    removed = before - len(final)
+    print(f"\n=== Catalog cleanup: removed {junk} junk + {removed - junk} duplicates; "
+          f"renamed {changed} categories ===")
+    _listings = final
+    _existing_ids = {l.get("id") for l in _listings if l.get("id")}
+    return removed + changed
+
 def prune_expired_events():
     """Remove one-time events whose eventEndDate (or eventDate if no end) is
     before today. NEVER removes recurring or venue events (no single expiry)."""
@@ -1772,6 +1874,7 @@ def main():
     # Prune expired one-time events AFTER all merging, BEFORE writing. Recurring
     # and venue listings are never pruned.
     pruned = prune_expired_events()
+    pruned += clean_catalog()
 
     # Persist the merged/pruned listings + incremental state
     if total_saved or pruned:
