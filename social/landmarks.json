@@ -1,0 +1,41 @@
+{
+  "_comment": "Knoxville landmark fallback backgrounds for social/render.py. Sourced from Wikimedia Commons via the stable Special:FilePath redirect (resolves to the current full-resolution file). render.py validates each download and falls back to a navy gradient if a URL fails, so a stale name never crashes rendering. Owner: verify/swap any image you prefer; keep the credit + license fields accurate.",
+  "landmarks": [
+    {
+      "name": "Sunsphere",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sunsphere%202017.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "name": "Gay Street",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gay%20Street%20Knoxville.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "name": "Market Square",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Market%20Square%20Knoxville.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "name": "Tennessee River",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tennessee%20River%20Knoxville.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "name": "Great Smoky Mountains",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Great%20Smoky%20Mountains%20National%20Park.jpg",
+      "credit": "Wikimedia Commons / National Park Service",
+      "license": "Public domain (NPS)"
+    },
+    {
+      "name": "University of Tennessee campus",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ayres%20Hall%2C%20University%20of%20Tennessee.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "CC BY-SA 4.0"
+    }
+  ]
+}
