@@ -617,11 +617,34 @@ def _slug_id(listing):
     return listing.get("id", "")
 
 
+JUNK_TITLE = re.compile(
+    r"^\s*(events?|all upcoming events|upcoming events?|this weekend|this week|"
+    r"event views navigation|events search and views navigation|theater|theatre|"
+    r"community events|submit an event|calendar|tbd|tba)\s*[:!.]?\s*$", re.I)
+
+
+def _eligible(l) -> bool:
+    """Real, dated or recurring events only. Evergreen 'venue' listings (the
+    zoo, a museum, a trail) are always 'open today' and would flood the picks."""
+    if l.get("eventType") == "venue":
+        return False
+    t = str(l.get("title", "") or "").strip()
+    if len(t) < 4 or JUNK_TITLE.match(t) or "gone on an adventure" in t.lower():
+        return False
+    return True
+
+
+def _is_big(l) -> bool:
+    return l.get("eventType") == "one-time" and l.get("costScale") in ("$$", "$$$")
+
+
 def upcoming(listings, today, lo=0, hi=7):
-    """Listings whose next occurrence is `lo`..`hi` days out (inclusive lo,
-    exclusive hi). Returns list of (listing, occ_datetime) sorted by soonest."""
+    """Eligible listings whose next occurrence is `lo`..`hi` days out (inclusive
+    lo, exclusive hi). Returns list of (listing, occ_datetime) sorted by soonest."""
     out = []
     for l in listings:
+        if not _eligible(l):
+            continue
         occ = next_occurrence(l, today)
         if not occ:
             continue
@@ -634,7 +657,7 @@ def upcoming(listings, today, lo=0, hi=7):
 
 def _is_anchor(l) -> bool:
     """A 'local recurring venue with a real Instagram handle'."""
-    return l.get("eventType") in ("recurring", "venue") and handle_for(l) is not None
+    return l.get("eventType") == "recurring" and handle_for(l) is not None
 
 
 def select_roundup(listings, today, yesterday_ids):
@@ -664,23 +687,33 @@ def select_roundup(listings, today, yesterday_ids):
             seen_venues.add(v)
         return True
 
-    # 1) 2-4 anchors, distinct venues, prefer non-overlap then allow overlap
-    MAX_ANCHORS = 4
+    one_time = [(l, o) for (l, o) in others if l.get("eventType") == "one-time"]
+    # standouts: ticketed/bigger one-time events first, then other one-time
+    standouts = sorted(one_time, key=lambda t: (not _is_big(t[0]), t[1]))
+
+    # 1) 3-4 standout one-time events, distinct venues
     for allow_overlap in (False, True):
-        for l, o in anchors:
-            if len(chosen) >= MAX_ANCHORS:
+        for l, o in standouts:
+            if len(chosen) >= 4:
                 break
             _try_add(l, o, allow_overlap=allow_overlap, distinct_venue=True)
 
-    # 2) fill to 8 with NON-anchor events (keeps anchor count <= 4)
-    for distinct_venue in (True, False):
-        for allow_overlap in (False, True):
-            for l, o in others:
-                if len(chosen) >= 8:
-                    break
-                _try_add(l, o, allow_overlap=allow_overlap, distinct_venue=distinct_venue)
-            if len(chosen) >= 8:
+    # 2) 2-4 local recurring anchors with a real IG handle (the tagging vehicle)
+    MAX_TOTAL_AFTER_ANCHORS = len(chosen) + 4
+    for allow_overlap in (False, True):
+        for l, o in anchors:
+            if len(chosen) >= min(8, MAX_TOTAL_AFTER_ANCHORS):
                 break
+            _try_add(l, o, allow_overlap=allow_overlap, distinct_venue=True)
+
+    # 2b) fill to 8 with remaining one-time, then other recurring
+    for pool in (standouts, others):
+        for distinct_venue in (True, False):
+            for allow_overlap in (False, True):
+                for l, o in pool:
+                    if len(chosen) >= 8:
+                        break
+                    _try_add(l, o, allow_overlap=allow_overlap, distinct_venue=distinct_venue)
         if len(chosen) >= 6:
             break
 
@@ -697,26 +730,39 @@ def select_roundup(listings, today, yesterday_ids):
 
 
 def select_stories(listings, today, n, used_ids):
-    """`n` events 1-2 days out, distinct venues. Widen to 7 days if short."""
-    picks, seen_v = [], set()
+    """`n` events 1-2 days out spanning the scale: one big ticketed show, one
+    mid (other one-time event), one small (recurring local night). Distinct
+    venues. Widens to 7 days out for any tier that comes up empty."""
+    picks, seen_v, seen_ids = [], set(), set(used_ids)
 
-    def _gather(pool):
+    def _take(pool, test):
         for l, o in pool:
-            if len(picks) >= n:
-                break
             lid = _slug_id(l)
-            if lid in used_ids or lid in {_slug_id(p[0]) for p in picks}:
-                continue
             v = l.get("venueName")
-            if v and v in seen_v:
+            if lid in seen_ids or (v and v in seen_v) or not test(l):
                 continue
             picks.append((l, o))
+            seen_ids.add(lid)
             if v:
                 seen_v.add(v)
+            return True
+        return False
 
-    _gather(upcoming(listings, today, 1, 3))   # 1-2 days out
-    if len(picks) < n:
-        _gather(upcoming(listings, today, 0, 7))  # widen
+    near = upcoming(listings, today, 1, 3)
+    wide = upcoming(listings, today, 0, 7)
+    tiers = [
+        _is_big,
+        lambda l: l.get("eventType") == "one-time" and not _is_big(l),
+        lambda l: l.get("eventType") == "recurring",
+    ]
+    for test in tiers[:n]:
+        if not _take(near, test):
+            _take(wide, test)
+    # top up if a tier had nothing anywhere
+    for pool in (near, wide):
+        while len(picks) < n and _take(pool, lambda l: True):
+            pass
+    picks.sort(key=lambda t: t[1])
     return picks[:n]
 
 
