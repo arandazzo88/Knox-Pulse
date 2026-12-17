@@ -65,5 +65,5 @@ jobs:
             echo "No social changes — nothing to commit."
           else
             git commit -m "Social cards: $(TZ=America/New_York date +%Y-%m-%d)"
-            git push
+            for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
           fi

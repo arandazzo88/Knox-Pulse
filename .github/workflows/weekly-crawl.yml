@@ -43,5 +43,5 @@ jobs:
             echo "No new events — nothing to commit."
           else
             git commit -m "Weekly crawl: merge new events into listings.json"
-            git push
+            for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
           fi
