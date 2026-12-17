@@ -1109,6 +1109,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <input type="url" id="ef-website" placeholder="e.g. https://example.com"/>
   <label>Email (optional)</label>
   <input type="email" id="ef-email" placeholder="e.g. info@example.com"/>
+  <p style="font-size:.72rem;color:var(--muted);margin:-4px 0 10px;">Add an email and we'll also send you our free weekly Knoxville events roundup — unsubscribe anytime.</p>
   <label>Instagram (optional)</label>
   <input type="text" id="ef-ig" placeholder="e.g. knoxpulse (no @)"/>
   <label>Start Time</label>
@@ -2516,6 +2517,20 @@ function efHandleAdminCancel(){
   document.getElementById('add-form-title').textContent='Add New Listing';
 }
 
+// Add a form submitter's email to the weekly Kit mailing list (same list as the
+// newsletter signup, via /api/subscribe). Validated + fire-and-forget, so it can
+// never block or break a submission; non-email contacts are ignored.
+function kpAddSubmitterToList(email, source){
+  try{
+    const e = String(email || '').trim().toLowerCase();
+    if(e.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) return;
+    fetch('/api/subscribe', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email: e, source: source || 'submitter' }),
+    }).catch(()=>{});
+  }catch(_){ }
+}
+
 async function efHandlePublicSubmit(){
   const data=efReadForm();
   if(!data.title){showToast('Event name is required.');return;}
@@ -2566,6 +2581,8 @@ async function efHandlePublicSubmit(){
       catch(mailErr){ console.warn('Submission email notification failed:',mailErr); }
     }
   }catch(e){console.warn('Event not saved to Firestore:',e);}
+  // If the submitter left a valid email, add them to the weekly Kit list.
+  kpAddSubmitterToList(event.email, 'event-submit');
   // Additive thank-you panel: future event page link + share + copy-paste badge.
   // Runs after the submission is accepted (and the Firestore write attempted);
   // wrapped so it can never disturb the submit flow.
@@ -3292,6 +3309,9 @@ async function submitEditRequest(){
     // Save to Firestore
     await db.collection('editRequests').add(request);
 
+    // If they left an email as their contact, add them to the weekly Kit list.
+    kpAddSubmitterToList(contact, 'edit-request');
+
     // Send email via EmailJS
     await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
       listing_title:    currentListing.title,
@@ -3495,6 +3515,7 @@ setTimeout(function(){
         <textarea id="edit-details" placeholder="e.g. The address is now 123 Main St, not 456 Oak Ave…"></textarea>
         <label>Your contact (optional — in case we need to follow up)</label>
         <input type="text" id="edit-contact" placeholder="Email or Instagram"/>
+        <p style="font-size:.72rem;color:var(--muted);margin:4px 0 0;">Leave an email and we'll add you to our weekly Knoxville events email — unsubscribe anytime.</p>
         <button class="edit-submit" onclick="submitEditRequest()">Send Edit Request</button>
       </div>
     </div>
