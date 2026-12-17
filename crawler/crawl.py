@@ -25,6 +25,7 @@ import os
 import re
 import glob
 import json
+import struct
 import hashlib
 import datetime
 import urllib.parse
@@ -33,7 +34,19 @@ import sys
 
 import requests
 from bs4 import BeautifulSoup
-from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
+
+# Playwright drives the JS-heavy source crawlers. It is installed in CI, but the
+# sitemap / slug utilities and the Firestore + inbox merges don't need it, so a
+# missing install must not stop those (e.g. a one-off `write_sitemap` regen).
+try:
+    from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
+except ImportError:
+    sync_playwright = None
+
+    class PWTimeout(Exception):
+        """Placeholder so crawler `except PWTimeout` clauses still parse when
+        Playwright isn't installed; the live crawl requires the real package."""
+        pass
 
 # ── Configuration ─────────────────────────────────────────────────────────────
 
@@ -1808,6 +1821,161 @@ def crawl_ticketmaster_thompson_boling(state):
     return saved
 
 
+# ── Sitemap generation (Package 3) ─────────────────────────────────────────────
+#
+# The crawler owns sitemap.xml now (the hand-made one was removed). write_sitemap
+# is called from main() after the catalog is merged/pruned/written, so the
+# sitemap lists only CURRENT listings (expired one-time events are gone).
+#
+# CRITICAL: the slug helpers below must stay BYTE-IDENTICAL to the real site
+# code, or a sitemap URL won't resolve:
+#   - slug_for      ↔ functions/_shared/slug.js  slugFor()  (FNV-1a 32-bit)
+#   - slugify_name  ↔ functions/_shared/page.js  slugifyName()
+# Parity is proven against Node (importing the real modules) in the test harness.
+
+# Public site host — www, matching _redirects (apex→www) and robots.txt.
+SITE_URL = "https://www.theknoxpulse.com"
+
+SITEMAP_FILE = os.environ.get(
+    "SITEMAP_FILE",
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sitemap.xml"),
+)
+
+# Fixed collection routes (Package 2) — keep in sync with page.js COLLECTIONS.
+COLLECTION_ROUTES = [
+    "/this-weekend", "/tonight", "/free",
+    "/live-music", "/date-night", "/with-kids",
+]
+NEIGHBORHOOD_MIN_LISTINGS = 3  # functions/neighborhoods/[slug].js
+VENUE_MIN_LISTINGS = 2         # functions/venues/[slug].js
+
+
+def _utf16_units(s):
+    """UTF-16 code units of a string, matching JS String.prototype.charCodeAt
+    (which iterates UTF-16 code units, not Unicode code points)."""
+    data = str(s).encode("utf-16-le")
+    return struct.unpack("<%dH" % (len(data) // 2), data) if data else ()
+
+
+def fnv1a_hex(s):
+    """FNV-1a 32-bit hash → 8 lowercase hex chars. Byte-identical to
+    functions/_shared/slug.js fnv1aHex: Math.imul(h, 0x01000193) then (h >>> 0),
+    reproduced here by masking to 32 bits (& 0xffffffff) after each multiply."""
+    h = 0x811c9dc5
+    for c in _utf16_units(s):
+        h ^= c
+        h = (h * 0x01000193) & 0xffffffff
+    return format(h, "08x")
+
+
+def _kebab(s):
+    """lowercase, non-alphanumerics collapsed to a single '-', ends trimmed.
+    Matches slug.js kebab() and page.js slugifyName()."""
+    s = ("" if s is None else str(s)).lower()
+    s = re.sub(r"[^a-z0-9]+", "-", s)
+    s = re.sub(r"^-+|-+$", "", s)
+    return s
+
+
+def slug_for(listing):
+    """Deterministic event slug, byte-identical to slug.js slugFor():
+    kebab(title)[:60] (trailing '-' trimmed) + '-' + fnv1a_hex(id)[:6]."""
+    _id = listing.get("id")
+    _id = "" if _id is None else str(_id)
+    base = _kebab(listing.get("title"))[:60]
+    base = re.sub(r"-+$", "", base)
+    if not base:
+        base = "event"
+    return "%s-%s" % (base, fnv1a_hex(_id)[:6])
+
+
+def slugify_name(s):
+    """Neighborhood / venue name → URL slug. Byte-identical to page.js
+    slugifyName()."""
+    return _kebab(s)
+
+
+def _xml_escape(s):
+    return (str(s)
+            .replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace('"', "&quot;").replace("'", "&apos;"))
+
+
+def build_sitemap_urls(listings):
+    """Ordered list of (path, changefreq, priority) for the sitemap:
+    home, every CURRENT event page, the 6 fixed collection routes, every
+    neighborhood with ≥3 listings and every venue with ≥2 listings. Thresholds
+    and grouping mirror the collection route files so every URL resolves to 200.
+    Paths are deduped (stable order) in case two names slugify the same."""
+    urls = [("/", "daily", "1.0")]
+    seen = {"/"}
+
+    def add(path, changefreq, priority):
+        if path and path not in seen:
+            seen.add(path)
+            urls.append((path, changefreq, priority))
+
+    for l in listings:
+        add("/events/%s" % slug_for(l), "weekly", "0.7")
+
+    for path in COLLECTION_ROUTES:
+        add(path, "daily", "0.8")
+
+    # Neighborhoods with ≥3 listings (route groups ALL listings by slug).
+    nb_counts = {}
+    for l in listings:
+        n = str(l.get("neighborhood") or "").strip()
+        if not n:
+            continue
+        s = slugify_name(n)
+        if s:
+            nb_counts[s] = nb_counts.get(s, 0) + 1
+    for s in sorted(k for k, c in nb_counts.items() if c >= NEIGHBORHOOD_MIN_LISTINGS):
+        add("/neighborhoods/%s" % s, "daily", "0.6")
+
+    # Venues with ≥2 listings.
+    v_counts = {}
+    for l in listings:
+        v = str(l.get("venueName") or "").strip()
+        if not v:
+            continue
+        s = slugify_name(v)
+        if s:
+            v_counts[s] = v_counts.get(s, 0) + 1
+    for s in sorted(k for k, c in v_counts.items() if c >= VENUE_MIN_LISTINGS):
+        add("/venues/%s" % s, "daily", "0.6")
+
+    return urls
+
+
+def write_sitemap(listings=None, path=None):
+    """Write sitemap.xml for the current catalog. Expired one-time events must
+    already be pruned from `listings` (main() calls this after
+    prune_expired_events). Returns the number of URLs written."""
+    if listings is None:
+        listings = _listings
+    path = path or SITEMAP_FILE
+    today = _today_iso()
+    urls = build_sitemap_urls(listings)
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for loc_path, changefreq, priority in urls:
+        lines.append("  <url>")
+        lines.append("    <loc>%s</loc>" % _xml_escape(SITE_URL + loc_path))
+        lines.append("    <lastmod>%s</lastmod>" % today)
+        lines.append("    <changefreq>%s</changefreq>" % changefreq)
+        lines.append("    <priority>%s</priority>" % priority)
+        lines.append("  </url>")
+    lines.append("</urlset>")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+        f.write("\n")
+    print("Wrote sitemap.xml: %d URLs → %s" % (len(urls), path))
+    return len(urls)
+
+
 # ── Main ───────────────────────────────────────────────────────────────────────
 
 def main():
@@ -1881,6 +2049,11 @@ def main():
         write_listings()
     else:
         print("No new events and nothing pruned — data/listings.json unchanged.")
+
+    # Regenerate sitemap.xml from the pruned/merged in-memory catalog (Package 3).
+    # Always rewritten so <lastmod> stays fresh even when listings are unchanged.
+    write_sitemap(_listings)
+
     save_state(state)
 
     elapsed = time.time() - start_time

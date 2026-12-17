@@ -1,603 +1,2553 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://theknoxpulse.com/</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=neyland-football</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/ut-vols-football-33bdab</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/ut-vols-men-s-basketball-633e76</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/lady-vols-basketball-3ce944</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/knoxville-smokies-baseball-eae1b7</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/knoxville-ice-bears-hockey-605c84</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/blue-plate-special-free-live-music-6e409d</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/live-theater-broadway-shows-4ce67e</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/live-concerts-touring-acts-4b047e</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/live-music-concerts-45bd52</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/live-music-craft-beer-862e4c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/market-square-farmers-market-c757e4</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/food-hall-dining-drinks-89d3eb</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/urban-nature-preserve-trails-651c23</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/tennessee-riverwalk-4c91f1</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/sunsphere-world-s-fair-park-460dde</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/first-friday-art-walk-295ddb</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/free-art-museum-exhibitions-102608</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/regional-history-museum-0d167e</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/city-zoo-wildlife-9dc018</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/big-ears-festival-7003dc</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/dogwood-arts-festival-2754f5</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/tennessee-valley-fair-037f32</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/knox-pride-fest-39da4c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/covenant-health-knoxville-marathon-4dd35b</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/market-square-summer-concert-series-7623ae</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/country-dancing-line-dancing-cf291e</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/indie-underground-shows-9e63dc</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/live-music-rooftop-bar-6d2cf4</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/clingmans-dome-sunrise-hike-d844fc</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/silent-disco-2589ec</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/honky-tonk-thursday-66d86e</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/wednesday-jazz-night-b14d12</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/underground-electronic-events-5597ab</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/rooftop-yoga-d96046</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/sunday-bluegrass-jam-1afcc3</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/roller-derby-bouts-127116</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/full-moon-drum-circle-178303</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/midnight-ramble-b30b38</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/secret-cinema-club-f05b0a</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/late-night-private-karaoke-ca3487</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/springboard-open-mic-comedy-060773</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/jazz-on-the-square-09f438</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/illusions-the-drag-brunch-a2c851</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/open-mic-night-c50f53</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/tuesday-trivia-da9738</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/open-mic-monday-363a54</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/trivia-thursday-15bff3</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/trivia-monday-b1d5f2</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/trivia-tuesday-131176</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/trivia-wednesday-74f2b2</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/divaz-kingz-drag-show-746314</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/trivia-wednesday-dc4868</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/trivia-tuesday-comedy-sunday-a321d7</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/family-movie-night-9b7281</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/trivia-bingo-karaoke-267570</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/trivia-monday-7e3fbb</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/singo-music-bingo-13923d</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/trivia-wednesday-9e111e</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/private-karaoke-rooms-d9e783</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/trivia-tuesday-a14939</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/nightly-karaoke-853767</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/drag-shows-70b6b9</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/singo-tuesday-62e5e5</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/trivia-wednesday-8de077</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/trivia-singo-c55a7c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/comedy-night-343ce4</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/open-stage-night-adfe08</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/monthly-comedy-showcase-a9afe7</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/wednesday-night-run-club-bf91f3</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/open-climbing-21c589</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/drop-in-yoga-classes-e52051</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/saturday-morning-run-9da66f</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/knoxville-ghost-tours-33b036</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/brewery-tour-2d67f2</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/historic-tours-c99439</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/kayak-paddleboard-rentals-556ead</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/classic-film-series-897b0a</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/movies-on-market-square-73eb27</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/art-house-film-series-197f0c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/old-city-farmers-market-bf5041</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/bearden-village-farmers-market-55d99b</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/second-saturday-art-market-22e503</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/open-house-night-e8ce2d</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/volunteer-cleanup-737acb</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/monthly-mixer-6492ad</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/swing-dance-night-29bc5b</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/nightly-karaoke-af435f</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/house-mountain-state-natural-area-f18fd9</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/rossini-festival-020e1e</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/art-gallery-live-performances-aedd86</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/children-s-science-museum-683768</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/19-bottomless-cidermosas-2c291d</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/20-bottomless-mimosas-brunch-68640c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/33-sunday-seafood-brunch-buffet-f5bd9d</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/1-off-all-drafts-all-day-monday-d1ce40</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/1-nigiri-yakitori-specials-157773</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/half-off-apps-5-wells-daily-9f3708</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/3-beers-1-50-tacos-daily-5b187e</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/3-drafts-prosecco-happy-hour-d3ab2a</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/early-bird-run-club-a2c195</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/shoupandrunclub-96a6ea</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/old-city-athletic-club-run-c478bf</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/the-knox-run-club-9e9afa</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/central-flats-and-taps-run-5403e4</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/third-creek-greenway-parkrun-aaf56c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/sunday-coffee-run-3addbd</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/intro-to-climbing-class-0fea23</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/disc-golf-doubles-7fcec0</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/this-weekend-dcf840</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/annual-festivals-0f045e</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/enewsletter-blog-sign-up-2c9c2b</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/concerts-live-music-2d1fba</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/gameday-eats-530cf7</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/shop-like-a-local-at-the-farmers-market-7f523e</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/7-intriguing-knoxville-couples-2725e0</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/guide-to-first-friday-efc41d</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/3-reasons-you-should-attend-vestival-cc4cbd</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/top-spots-around-knoxville-for-prime-bass-fishing-a8abb1</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/big-ears-festival-why-knoxville-0c7868</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/regular-season-087e0e</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/where-s-waldo-scavenger-hunt-28d8ce</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/summer-movie-magic-disney-pixar-cars-34d44c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/summer-movie-magic-independence-day-d81c4d</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/jason-isbell-solo-tour-377395</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/an-evening-with-band-of-horses-and-dinosaur-jr-faf7c3</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/juliet-649e71</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/summer-movie-magic-disney-s-the-parent-trap-966552</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/summer-movie-magic-legally-blonde-8f155d</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/1964-the-tribute-f90277</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/rescheduled-the-temptations-the-four-tops-b614bb</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/tommy-emmanuel-cgp-living-in-the-light-tour-762ea8</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/mighty-musical-monday-900930</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/herb-alpert-the-tijuana-brass-other-delights-60200f</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/usl-league-one-regular-season-f4bf5c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/awaken-your-inner-explorer-at-navitat-knoxville-9c712c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/crowne-plaza-knoxville-8393dc</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/juliet-1f62f9</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/east-tennessee-history-fair-d39bc4</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/knoxville-symphony-orchestra-gershwin-s-american-in-paris-a26c74</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/colin-mochrie-brad-sherwood-the-from-whose-line-is-it-anyway-6a0ab3</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/ashley-mcbryde-into-the-wild-tour-0ce03d</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/performance-groups-6224cc</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/live-music-venues-5a503b</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/a-guide-to-the-east-tennessee-bluegrass-association-aba50c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/a-universal-language-several-black-musicians-from-knoxville-8e0d86</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/world-s-fair-music-82eac0</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/1982-playlist-011b53</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/knoxville-a-walking-music-guide-d87e4b</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/the-temptations-the-four-tops-bc16df</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/colin-mochrie-brad-sherwood-the-from-whose-line-is-it-anyway-ee2d5e</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/brit-floyd-the-moon-the-wall-and-beyond-bb3082</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/zz-top-4e5a50</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/kenny-wayne-shepherd-5a6337</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/cowtown-two-step-lessons-cc3e82</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/cowtown-studios-two-step-night-9c6e03</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/knoxville-contra-dance-f7b3e7</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/urban-wilderness-south-loop-7a2543</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/baker-creek-preserve-0d3bb9</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/mead-s-quarry-lake-22cd43</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/ijams-crag-river-bluff-climbing-297f59</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/forks-of-the-river-wildlife-management-area-d2b2f2</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/william-hastie-natural-area-f7a102</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/sharp-s-ridge-memorial-park-1970ba</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/seven-islands-state-birding-park-73a107</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/norris-dam-state-park-93017e</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/big-ridge-state-park-211af9</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/obed-wild-scenic-river-3bc19d</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/third-creek-greenway-fb0a80</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/lakeshore-park-c6eec4</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/victor-ashe-park-dog-park-aa355c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/knoxville-botanical-garden-arboretum-36c888</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/ut-gardens-1cb18d</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/cades-cove-loop-road-fc9e96</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/the-y-at-townsend-little-river-8f0cf4</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/look-rock-foothills-parkway-a37e0e</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/smoky-mountain-river-rat-tubing-a14896</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/the-cove-at-concord-park-fe4c5b</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/melton-hill-lake-melton-lake-park-ca6d1e</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/world-s-fair-park-splash-pad-bbad68</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/market-square-splash-pad-ee25a8</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/krutch-park-extension-splash-pad-44024b</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/volunteer-landing-splash-pad-095880</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/new-harvest-park-splash-pad-936c4b</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/powell-station-park-splash-pad-993731</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/carl-cowan-park-splash-pad-ee5b33</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/mcfee-park-splash-pad-playground-059ede</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/ijams-nature-playscape-f8f635</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/knoxville-track-club-monday-group-run-4da510</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/runner-s-market-wednesday-run-eb51c4</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/fleet-feet-knoxville-thursday-run-b49dd0</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/ambc-no-drop-ride-mead-s-quarry-e22c0e</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/ambc-no-drop-ride-baker-creek-996f3b</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/knoxville-symphony-orchestra-icon-the-voices-that-changed-mu-520481</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/amy-grant-mac-mcanally-46a02f</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/knoxville-symphony-orchestra-tchaikovsky-s-5th-symphony-16d00c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/chic-vibes-cherry-trees-and-curated-dining-at-fiori-bar-kitc-bb0979</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/tennessee-riverboat-company-44aaef</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/schedule-3d5d3c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/weekday-movie-massacre-poltergeist-40663c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/moon-market-b092c2</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/old-city-market-178fc5</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/old-city-night-market-51ad4c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/first-friday-artwalk-c75ff4</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/cowtown-weekly-dance-lessons-46272c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/boot-scootin-wednesday-with-cowtown-studios-c4f85c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/knoxville-symphony-orchestra-gershwin-s-american-in-paris-ee72ac</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/knoxville-opera-johann-strauss-ii-s-die-fledermaus-b68e00</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/buddy-guy-90-3c9a6c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/schulz-brau-oktoberfest-2026-632028</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/hear-here-wednesday-songwriter-night-1e3f36</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/wagon-wheel-live-a8f421</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/indigo-girls-with-special-guest-linda-perry-0f8d30</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/the-rocky-horror-picture-show-d5e29a</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/the-rocky-horror-pop-up-show-98766c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/youth-orchestra-fall-concert-c36686</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/knoxville-symphony-orchestra-bartok-bolero-dc5567</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/jim-henson-s-labyrinth-in-concert-40th-anniversary-7f30e5</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/jay-leno-336034</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/classical-christmas-handel-s-messiah-fe66c6</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/first-friday-artwalk-7770c4</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/cameo-sessions-2dc661</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/death-becomes-her-25fd42</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/ricky-skaggs-kentucky-thunder-christmas-313f0c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/market-square-farmers-market-4fafa5</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/out-series-improvised-music-sets-395d81</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/crafty-jazz-night-at-crafty-bastard-abaddf</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/three-dog-night-95deaa</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/characters-cartoons-cheer-eeb146</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/holiday-movie-magic-it-s-a-wonderful-life-fea6bc</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/john-mulaney-mister-whatever-575e39</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/ice-skating-at-wilderness-at-the-smokies-66437c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/light-the-park-in-farragut-6f9441</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/christmas-in-the-cave-c7bf8c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/sold-out-cookies-with-santa-36ca64</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/winter-solstice-lantern-parade-655a10</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/pj-party-with-redd-the-paper-flowers-50849c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/carve-and-create-block-printing-for-beginners-de5f67</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/nutcracker-magical-christmas-ballet-caf170</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/dj-redhawk-christmas-tonk-d908ba</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/full-moon-hike-cold-moon-7b6a87</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/holidays-on-ice-on-market-square-e9250d</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/disney-on-ice-spotlight-magic-9ae2dc</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/a-christmas-carol-at-the-clarence-brown-theatre-610653</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/a-charlie-brown-christmas-live-on-stage-a1372d</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/allman-betts-family-revival-a-decade-of-revival-6bd24c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/sleigh-the-peppermint-trail-04389b</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/stanley-s-greenhouse-holiday-market-dd00d0</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/smokies-winter-wonderland-light-show-35dccc</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/ricky-skaggs-kentucky-thunder-christmas-1c3431</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/knoxville-jazz-orchestra-a-swingin-christmas-with-patrick-ba-99c20a</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/holiday-movie-magic-national-lampoon-s-christmas-vacation-28a66c</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/the-great-gatsby-f29a44</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/talmi-entertainment-s-nutcracker-magical-christmas-ballet-a90cff</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=vols-basketball</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/dj-redhawk-at-cowboy-cantina-478ce5</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=women-basketball</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/smoky-mountain-trout-unlimited-fly-tying-meetup-6c8654</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=smokies-baseball</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/smokies-winter-wonderland-train-ride-7ae5ab</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=ice-bears</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/a-christmas-carol-cbt-b062b0</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=wdvx</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/broadway-at-the-tennessee-the-great-gatsby-232ab9</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=tennessee-theatre</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/samantha-fish-cedric-burnside-daddy-long-legs-shake-em-on-do-f96cd6</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=bijou-theatre</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/dinosaur-adventure-knoxville-tn-dec-2026-a7c196</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=mill-and-mine</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/smokies-winter-wonderland-train-ride-82580f</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=barleys-taproom</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/a-christmas-carol-cbt-92deee</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=market-sq</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/40th-annual-clayton-holiday-concert-423359</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=marble-city-market</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/broadway-at-the-tennessee-the-great-gatsby-debeb8</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=ijams</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/the-art-of-house-6f5d3a</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=tennessee-riverwalk</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/dinosaur-adventure-knoxville-tn-dec-2026-5ceecb</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=sunsphere</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/the-bends-121555</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=art-walk</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/the-dinner-detective-murder-mystery-dinner-show-2b0c92</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=knoxville-museum-art</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/service-industry-night-25236a</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=east-tn-history</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/smoky-mountain-angler-fly-tying-meetup-at-printshop-beer-0608ad</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=zoo-knoxville</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/the-dinner-detective-murder-mystery-dinner-show-f039a5</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=big-ears</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/late-night-radio-x-artifakts-relic-frequencies-tour-2027-d585b7</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=dogwood-arts</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/the-dinner-detective-murder-mystery-dinner-show-9287b7</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=tennessee-valley-fair</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/ekoh-cloud-cover-tour-6c27ec</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=knox-pride</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/belk-hosts-a-month-of-holiday-fun-santa-photos-and-giveaways-bbe6b3</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=knoxville-marathon</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/infekt-b3bd79</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=summer-concerts</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/team-trivia-with-knox-trivia-guys-90adab</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=cotton-eyed-joe</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/craft-rave-with-dj-soularia-65d936</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=pilot-light</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/first-bass-x-planet-doom-ecc515</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=saluto</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/art-of-house-matt-silliman-kevin-nowell-jericho-49aab9</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=clingmans</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/tennessee-terror-corps-presents-ole-mic-odd-tan-tan-more-c49b38</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=silent-disco</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/fuego-night-latin-night-at-pink-cactus-190ea4</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=honky-tonk-thursday</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/infekt-with-vexus-inzayne-yakota-e6d60f</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=jazz-bistro</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/samantha-fish-with-cedric-burnside-daddy-long-legs-4f53d7</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=rave-old-city</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/maylene-the-sons-of-disaster-with-across-five-aprils-4ed2f5</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=rooftop-yoga</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/dirty-knees-f-l-coverage-weird-ian-eat-n-out-7fd60f</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=bluegrass-jam</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/rawk-aoke-live-band-karaoke-e0043a</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=roller-derby</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/shaun-abbott-band-at-wagon-wheel-623e2f</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=drum-circle</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/wdvx-big-plate-special-milk-man-the-big-band-a0959f</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=midnight-ramble</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/christkindlmarkt-at-schulz-br-u-b38435</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=secret-cinema</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/jazzica-friends-christmas-music-22948e</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=knox-box-karaoke</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/sammy-t-and-the-sunny-d-at-tri-hop-befd47</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=scruffy-city-comedy</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/skyway-61-the-masquerade-67efd3</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=jazz-tuesdays-sq</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/knoxville-symphony-orchestra-holiday-concert-4b7378</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=illusions-drag-brunch</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/loon-crow-at-dullahan-s-feaf82</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=boyds-open-mic</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/thomas-cassell-tim-stafford-d8270d</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=pour-taproom-trivia</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/tom-peron-quartet-9c621f</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=barrelhouse-open-mic</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/suns-of-stars-soulfinger-fae779</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=barrelhouse-trivia</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/olivia-mauldin-at-sonny-s-a3249d</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=the-hill-trivia</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/roman-reese-the-cardinal-sins-7bd3f2</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=cool-beans-trivia</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/smooth-sailor-yacht-rock-tribute-e08f7c</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=mellow-mushroom-trivia</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/christmas-jazz-with-the-jazz-mixed-messengers-453806</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=club-xyz-drag</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/appalachian-equality-chorus-holiday-concert-e253b9</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=central-flats-trivia</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/knoxville-symphony-orchestra-holiday-concert-saturday-matine-ebd3f5</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=ale-raes-gastropub</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/low-birds-jazzy-holiday-set-45e2d0</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=yeehaw-movie-night</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/alicia-harvey-at-suttree-s-357fad</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=fountain-city-social</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/chad-melton-friends-7b0926</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=sevier-burger-trivia</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/the-fsbs-knockdown-dragouts-bc5fc7</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=sokno-taco-singo</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/grunge-fest-creep-hollow-68de3e</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=hiwire-trivia</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/mal-nombre-at-boyd-s-jig-reel-43142d</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=pink-cactus-karaoke</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/shaun-abbott-band-saturday-at-wagon-wheel-71bb01</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=abridged-beer-trivia</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/christkindlmarkt-at-schulz-br-u-sunday-ff8714</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=bullfeathers-karaoke</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/knoxville-symphony-orchestra-holiday-concert-sunday-9e3ea4</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=core-knoxville</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/shane-smith-bryant-trench-858354</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=35-north-singo</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/crafty-jazz-night-frog-toad-duo-db1767</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=xul-beer-trivia</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/sebastien-bordeaux-at-country-road-a114d6</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=tennessee-tap-house</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/sebastien-bordeaux-at-country-road-saturday-14b8d3</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=stock-barrel-comedy</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/mike-mcgill-s-14th-annual-christmas-spectacular-5e5e66</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=preservation-pub-comedy</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/home-alone-at-central-cinema-2ab406</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=pilot-light-comedy</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/die-hard-on-christmas-eve-at-central-cinema-74043f</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=fleet-feet-run-club</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/die-hard-on-christmas-day-at-central-cinema-6ace6c</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=climb-knx</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/edward-scissorhands-at-central-cinema-549c2b</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=inner-light-yoga</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/edward-scissorhands-sunday-matinee-at-central-cinema-f65e11</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=knoxville-track-club</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/dj-redhawk-two-step-social-at-country-road-8cc1fb</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=old-city-ghost-tours</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/russell-walker-band-at-boyd-s-jig-reel-18180b</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=schulz-brau-brewery-tour</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/dj-redhawk-at-tri-hop-brewery-6822c9</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=marble-springs-tours</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/jordan-jensen-the-wet-hug-tour-655e63</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=volunteer-landing-kayak</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/owl-prowl-at-ijams-560e74</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=tennessee-theatre-film</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/the-great-gatsby-a9720f</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=market-sq-summer-movies</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/a-drag-queen-christmas-18-1b6ec4</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=kma-film-series</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/knoxville-symphony-orchestra-immortal-beethoven-db2c12</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=old-city-farmers-market</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/be-like-blippi-tour-photo-experience-b9521d</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=bearden-village-market</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/be-like-blippi-tour-981d61</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=second-saturday-art-market</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/broadway-at-the-tennessee-theatre-clue-441cbd</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=knox-makers-open-house</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/broadway-at-the-tennessee-theatre-clue-83e72c</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=keep-knoxville-beautiful</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/broadway-at-the-tennessee-theatre-clue-4c2d7c</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=knoxville-young-professionals</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/knoxville-opera-puccini-s-madame-butterfly-fcc7fe</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=knoxville-swing-dance</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/justin-willman-one-for-the-ages-tour-f6e1e0</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=salty-dog-karaoke</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/conexion-808-networking-event-ebd679</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=house-mountain</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/2026-college-football-playoff-first-round-tennessee-vs-iowa-342baa</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=rossini-festival</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/a-christmas-carol-cbt-2d5d39</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=emporium-center</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/broadway-at-the-tennessee-the-great-gatsby-95ea1e</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=muse-knoxville</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/appalachian-equality-chorus-sleighover-sleighs-gays-delays-42b64e</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=barrelhouse-bottomless</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/40th-annual-clayton-holiday-concert-6c396b</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=mimosas-knoxville</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/smokies-winter-wonderland-train-ride-598483</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=chesapeakes-sunday-brunch</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/whitechapel-20th-anniversary-tour-060a65</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=trailhead-happy-hour</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/infekt-3db0bd</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=fin-two-happy-hour</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/dinosaur-adventure-knoxville-tn-dec-2026-2bd8a8</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=tupelo-honey-happy-hour</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/broadway-at-the-tennessee-the-great-gatsby-8d942c</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=balter-happy-hour</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/knoxville-ice-bears-vs-roanoke-rail-yard-dawgs-40c7fd</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/40th-annual-clayton-holiday-concert-3469fa</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/tennessee-volunteers-mens-basketball-vs-marist-college-red-f-5d7511</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/smokies-winter-wonderland-train-ride-b2433e</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/mike-mcgill-s-14th-annual-christmas-spectacular-d9d419</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/tennessee-lady-volunteers-women-s-basketball-vs-morehead-sta-e1e801</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/smokies-winter-wonderland-train-ride-bdfe87</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/service-industry-night-f083a6</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/nutcracker-magical-christmas-ballet-c6b555</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theknoxpulse.com/?event=marble-city-happy-hour</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.theknoxpulse.com/events/smokies-winter-wonderland-train-ride-5b15f4</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/this-weekend</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/tonight</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/free</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/live-music</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/date-night</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/with-kids</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/neighborhoods/bearden</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/neighborhoods/downtown</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/neighborhoods/east-knoxville</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/neighborhoods/farragut</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/neighborhoods/fort-sanders</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/neighborhoods/gay-street</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/neighborhoods/happy-holler</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/neighborhoods/island-home</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/neighborhoods/knoxville</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/neighborhoods/market-square</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/neighborhoods/north-knoxville</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/neighborhoods/old-city</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/neighborhoods/old-north-knox</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/neighborhoods/smoky-mountains</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/neighborhoods/south-knoxville</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/neighborhoods/ut-area</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/neighborhoods/west-knoxville</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/neighborhoods/world-s-fair-park</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/808-knox</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/barley-s-taproom-pizzeria</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/barrelhouse-by-gypsy-circus</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/bijou-theatre</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/bistro-at-the-bijou</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/boyd-s-jig-reel</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/central-cinema</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/champion-ballroom-center-of-knoxville</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/clarence-brown-theatre-univ-of-tennessee</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/country-road-knoxville</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/covenant-health-park</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/crafty-bastard-brewery</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/downtown-knoxville</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/flock-beer-wine</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/food-city-center</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/hilton-knoxville-hotel</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/ijams-nature-center</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/knoxville-civic-auditorium</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/knoxville-civic-coliseum</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/knoxville-convention-center</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/knoxville-museum-of-art</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/laurel-theater</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/marble-city-market</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/neyland-stadium</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/old-city</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/one-knox-sc</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/open-chord</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/pilot-light</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/preservation-pub</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/schulz-brau-brewing</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/scruffy-city-hall</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/tennessee-theatre</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/the-808</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/the-808-sevier-avenue-knoxville-tn-usa</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/the-mill-mine</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/the-pilot-light</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/the-pink-cactus</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/thompson-boling-arena-at-food-city-center</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/tri-hop-brewery</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/wagon-wheel</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/xul-beer-company</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
   </url>
 </urlset>

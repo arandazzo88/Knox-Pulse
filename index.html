@@ -1987,9 +1987,9 @@ function buildCard(l){
   const photos=localPhotos[l.id]||[];
   const _cardImg=imgSrc(l);
   const imgHtml=photos.length
-    ? `<img class="card-img" src="${photos[0]}" alt="${l.title}" loading="lazy"/>`
+    ? `<img class="card-img" src="${photos[0]}" alt="${l.title}" loading="lazy" width="400" height="160"/>`
     : _cardImg
-      ? `<img class="card-img" src="${_cardImg}" alt="${l.title}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="card-img-placeholder" style="display:none">${l.emoji||'📍'}</div>`
+      ? `<img class="card-img" src="${_cardImg}" alt="${l.title}" loading="lazy" width="400" height="160" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="card-img-placeholder" style="display:none">${l.emoji||'📍'}</div>`
       : `<div class="card-img-placeholder">${l.emoji||'📍'}</div>`;
 
   const price=priceDisplay(l);
