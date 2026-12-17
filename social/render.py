@@ -326,8 +326,11 @@ def build_caption(kind: str, events: list, occ: dict, today: date, weekend: bool
         if tl:
             line += f" \u00b7 {tl}"
         handle = handle_for(e)
+        venue = clean_caption_text(e.get("venueName") or "")
         if handle:
             line += f" {handle}"
+        elif venue and venue.lower() not in title.lower():
+            line += f" at {venue}"
         lines.append(line)
     lines += ["", BOILERPLATE, "", HASHTAGS]
     return "\n".join(lines)
@@ -724,8 +727,8 @@ def select_roundup(listings, today, yesterday_ids):
                 break
             _try_add(l, o, allow_overlap=True, distinct_venue=False)
 
-    # keep soonest-first ordering
-    chosen.sort(key=lambda t: t[1])
+    # lead with the standout one-time events, then the local nights, each by date
+    chosen.sort(key=lambda t: (t[0].get("eventType") != "one-time", t[1]))
     return chosen[:8]
 
 
