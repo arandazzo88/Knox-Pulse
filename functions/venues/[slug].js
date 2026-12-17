@@ -6,6 +6,7 @@
 import {
   loadListings, renderCollectionPage, render404, upcomingSorted,
   venueMetaHtml, etParts, slugifyName,
+  loadVerifiedVenues, isVerifiedVenue,
 } from '../_shared/page.js';
 
 const MIN_LISTINGS = 2;
@@ -54,6 +55,19 @@ export async function onRequest(context) {
     l => (l.venueName || '').trim() === name
   );
 
+  // "✓ Verified venue" badge — only when this venue (by name or slug) is listed
+  // in data/verified-venues.json. Fully guarded: any miss/error → no badge.
+  let badgeHtml = '';
+  try {
+    const verified = await loadVerifiedVenues(context);
+    if (isVerifiedVenue(verified, name, slug)) {
+      badgeHtml = '<p class="verified-badge-row">'
+        + '<span class="verified-badge" title="Verified venue">'
+        + '<span class="vb-check" aria-hidden="true">\u2713</span> Verified venue'
+        + '</span></p>';
+    }
+  } catch { badgeHtml = ''; }
+
   const html = renderCollectionPage({
     title: `${name} — events, shows & schedule — Knox Pulse`,
     description: `Upcoming events and shows at ${name} in Knoxville, TN \u2014 schedule, address and tickets. Updated weekly by Knox Pulse.`,
@@ -64,6 +78,7 @@ export async function onRequest(context) {
     listings: sorted,
     metaHtml: venueMetaHtml(meta),
     image: sorted.find(l => l.image)?.image,
+    badgeHtml,
   });
 
   return new Response(html, {

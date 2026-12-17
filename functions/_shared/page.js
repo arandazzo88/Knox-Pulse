@@ -233,6 +233,9 @@ h1{font-family:'Poppins',sans-serif;font-size:2rem;line-height:1.15;letter-spaci
 .venue-meta{margin:2px 0 18px;font-size:.95rem;}
 .venue-meta p{margin:5px 0;}
 .venue-meta .label{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:1px;}
+.verified-badge-row{margin:4px 0 12px;}
+.verified-badge{display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff;border:1px solid var(--accent);border-radius:999px;padding:4px 12px;font-family:'Poppins',sans-serif;font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;}
+.verified-badge .vb-check{color:var(--yellow);font-weight:800;}
 .collnav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;}
 .collnav a{background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:5px 13px;font-size:.78rem;color:var(--text-2);text-decoration:none;white-space:nowrap;}
 .collnav a:hover{border-color:var(--accent);color:var(--text);}
@@ -425,7 +428,7 @@ function emptyBlock(exceptPath) {
 export function renderCollectionPage(opts) {
   const {
     title, description, intro, canonicalPath, activePath,
-    source, listings = [], image, metaHtml = '', occFor,
+    source, listings = [], image, metaHtml = '', occFor, badgeHtml = '',
   } = opts;
   const canonical = `${SITE}${canonicalPath}`;
   const todayISO = etParts().iso;
@@ -442,6 +445,7 @@ export function renderCollectionPage(opts) {
 ${topbar()}
 <main class="wrap">
   <h1>${esc(sub)}</h1>
+  ${badgeHtml || ''}
   <p class="sub">Knoxville, TN</p>
   ${collNav(activePath)}
   ${metaHtml}
@@ -497,6 +501,53 @@ export async function loadListings(context) {
     new Request(new URL('/data/listings.json', url.origin).toString())
   );
   return resp.json();
+}
+
+/**
+ * Load data/verified-venues.json via env.ASSETS and return a Set of normalized
+ * tokens (lowercased name + slug for each entry) for membership checks.
+ *
+ * Fully defensive: a missing/empty/invalid file or any fetch error yields an
+ * empty Set, so callers render no badge and behave exactly as before.
+ * Accepts either {"verified": [...]} or a bare array; entries may be strings or
+ * objects with a `name`/`slug`.
+ */
+export async function loadVerifiedVenues(context) {
+  try {
+    const url = new URL(context.request.url);
+    const resp = await context.env.ASSETS.fetch(
+      new Request(new URL('/data/verified-venues.json', url.origin).toString())
+    );
+    if (!resp || !resp.ok) return new Set();
+    const data = await resp.json();
+    const list = Array.isArray(data)
+      ? data
+      : (data && Array.isArray(data.verified) ? data.verified : []);
+    const set = new Set();
+    for (const entry of list) {
+      const s = String(
+        entry == null ? ''
+          : (typeof entry === 'object' ? (entry.name || entry.slug || '') : entry)
+      ).trim();
+      if (!s) continue;
+      set.add(s.toLowerCase());
+      set.add(slugifyName(s));
+    }
+    return set;
+  } catch {
+    return new Set();
+  }
+}
+
+/** True when the venue (by name or slug) is present in the verified Set. */
+export function isVerifiedVenue(set, name, slug) {
+  if (!set || !set.size) return false;
+  const n = String(name || '').trim().toLowerCase();
+  const sl = String(slug || '').trim().toLowerCase();
+  if (n && set.has(n)) return true;
+  if (sl && set.has(sl)) return true;
+  if (name && set.has(slugifyName(name))) return true;
+  return false;
 }
 
 /** Venue metadata (address/map/links) picked from the richest matching listing. */
