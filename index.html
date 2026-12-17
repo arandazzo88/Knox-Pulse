@@ -226,6 +226,13 @@ header p{font-size:.75rem;color:var(--muted);margin-left:auto;}
 #search-input-wrap{display:flex;gap:8px;flex:1;}
 #search-input{flex:1;padding:9px 16px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:.9rem;font-family:inherit;transition:border-color .15s;}
 #search-input:focus{outline:none;border-color:var(--border-hover);}
+/* Collection chip row (links to server-rendered collection pages) */
+#chip-row{background:var(--surface);border-bottom:1px solid var(--border);}
+#chip-row>.cr-inner{display:flex;gap:8px;max-width:1280px;margin:0 auto;padding:0 24px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;box-sizing:border-box;width:100%;}
+#chip-row>.cr-inner::-webkit-scrollbar{display:none;}
+#chip-row a{flex:0 0 auto;white-space:nowrap;background:var(--surface-2);border:1px solid var(--border);color:var(--text-2);border-radius:999px;padding:7px 15px;font-size:.82rem;font-weight:600;text-decoration:none;transition:all .15s;}
+#chip-row a:hover,#chip-row a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none;}
+@media (max-width:560px){#chip-row>.cr-inner{padding:0 12px 10px;}}
 #filter-toggle,#date-toggle{background:var(--surface-2);border:1px solid var(--border);color:var(--text-2);border-radius:var(--radius-sm);padding:8px 14px;cursor:pointer;font-size:.82rem;font-family:inherit;font-weight:500;transition:all .15s;height:44px;box-sizing:border-box;}
 #filter-toggle:hover,#filter-toggle.active,#date-toggle:hover,#date-toggle.active{border-color:var(--accent);color:var(--accent);}
 /* FILTER PANEL */
@@ -662,6 +669,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </div>
 </div>
+
+<nav id="chip-row" aria-label="Browse collections">
+  <div class="cr-inner">
+    <a href="/this-weekend">🗓 This weekend</a>
+    <a href="/tonight">🌙 Tonight</a>
+    <a href="/free">🆓 Free</a>
+    <a href="/live-music">🎵 Live music</a>
+    <a href="/date-night">💑 Date night</a>
+    <a href="/with-kids">👨‍👩‍👧 With kids</a>
+  </div>
+</nav>
 
 <div id="date-picker-bar" style="display:none">
   <div class="dpb-inner">

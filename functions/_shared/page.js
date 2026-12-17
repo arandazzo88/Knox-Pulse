@@ -1,0 +1,518 @@
+/**
+ * Shared renderer for Knox Pulse collection / neighborhood / venue pages
+ * (Package 2). Builds a full server-rendered list page in the same visual
+ * style as functions/events/[slug].js: page <head> + OG/Twitter + canonical,
+ * a one-paragraph intro, a sorted list of upcoming events (each linking to
+ * /events/<slug>), the Kit email signup block, and a footer.
+ *
+ * Pure JS — runs in the Cloudflare Workers runtime and in plain Node (test
+ * harness). No Node-only or Worker-only APIs.
+ *
+ * "Upcoming only, sorted by next occurrence ascending":
+ *   - venue  → always upcoming (open/available), occurrence = today
+ *   - recurring → upcoming when it has an occurrence within the next 60 days
+ *   - one-time → upcoming unless its end (or date) is before today (ET)
+ * Date boundaries use America/New_York.
+ */
+
+import { slugFor } from './slug.js';
+import { getNextOccurrenceDate, esc } from './occurrence.js';
+
+const SITE = 'https://www.theknoxpulse.com';
+const FALLBACK_IMAGE = `${SITE}/og-image.jpg`;
+
+/** kebab-case a neighborhood / venue name for URLs (same rules as slug.js). */
+export function slugifyName(s) {
+  return String(s == null ? '' : s)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+// ── America/New_York date helpers ─────────────────────────────────────────────
+
+/** Current date parts in America/New_York: {iso, dow (0=Sun), hour}. */
+export function etParts(date = new Date()) {
+  const fmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', hour12: false, weekday: 'short',
+  });
+  const p = {};
+  for (const part of fmt.formatToParts(date)) p[part.type] = part.value;
+  let hour = parseInt(p.hour, 10);
+  if (hour === 24) hour = 0; // some runtimes emit "24" at midnight
+  const dowMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  return { iso: `${p.year}-${p.month}-${p.day}`, dow: dowMap[p.weekday], hour };
+}
+
+/** Add n days to a "YYYY-MM-DD" string, returning a "YYYY-MM-DD" string. */
+export function addDaysISO(iso, n) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() + n);
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getUTCDate()).padStart(2, '0');
+  return `${dt.getUTCFullYear()}-${mm}-${dd}`;
+}
+
+/** This weekend's Fri–Sun range (ET). Sunday after 18:00 ET → next weekend. */
+export function weekendRange(now = new Date()) {
+  const { iso, dow, hour } = etParts(now);
+  let friOffset;
+  if (dow === 0) friOffset = -2;        // Sunday → Friday two days back
+  else if (dow === 6) friOffset = -1;   // Saturday → Friday one day back
+  else friOffset = 5 - dow;             // Mon–Fri → this/upcoming Friday
+  if (dow === 0 && hour >= 18) friOffset = 5; // Sun evening → next weekend
+  const start = addDaysISO(iso, friOffset);
+  return { start, end: addDaysISO(start, 2) };
+}
+
+/** Does a recurrence rule fire on a given "YYYY-MM-DD" date? */
+function dateMatchesRule(iso, r) {
+  if (!r) return false;
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const dow = dt.getUTCDay();
+  const dom = d;
+  const month = m - 1;
+  switch (r.type) {
+    case 'weekly':
+      return Array.isArray(r.days) && r.days.includes(dow);
+    case 'weekly-seasonal':
+      return Array.isArray(r.days) && r.days.includes(dow)
+        && (!r.months || !r.months.length || r.months.includes(month))
+        && (!r.seasonStart || iso >= r.seasonStart)
+        && (!r.seasonEnd || iso <= r.seasonEnd);
+    case 'monthly-weekday':
+      return dow === r.day && Math.ceil(dom / 7) === r.weekNum;
+    case 'annual':
+      return month === r.month && dom <= 7;
+  }
+  return false;
+}
+
+/** True if the listing has an occurrence within [startISO, endISO] inclusive. */
+export function occursInRange(l, startISO, endISO) {
+  if (!l) return false;
+  if (l.eventType === 'venue') return true; // open/available daily
+  if (l.eventType === 'one-time') {
+    if (!l.eventDate) return false;
+    const s = l.eventDate;
+    const e = l.eventEndDate || l.eventDate;
+    return s <= endISO && e >= startISO; // date spans overlap
+  }
+  // recurring — scan the (small) window
+  for (let iso = startISO; iso <= endISO; iso = addDaysISO(iso, 1)) {
+    if (dateMatchesRule(iso, l.recurrenceRule)) return true;
+  }
+  return false;
+}
+
+/** First occurrence ISO (date+time) within [startISO,endISO], or null. */
+export function firstOccInRange(l, startISO, endISO) {
+  if (!l) return null;
+  if (l.eventType === 'venue') {
+    return `${startISO}T${l.startTime || '10:00'}`;
+  }
+  if (l.eventType === 'one-time') {
+    if (!l.eventDate) return null;
+    const s = l.eventDate;
+    const e = l.eventEndDate || l.eventDate;
+    if (!(s <= endISO && e >= startISO)) return null;
+    const day = s >= startISO ? s : startISO; // already running → window start
+    return `${day}T${l.startTime || '12:00'}`;
+  }
+  for (let iso = startISO; iso <= endISO; iso = addDaysISO(iso, 1)) {
+    if (dateMatchesRule(iso, l.recurrenceRule)) return `${iso}T${l.startTime || '12:00'}`;
+  }
+  return null;
+}
+
+/** Next-occurrence ISO for sorting/upcoming, or null if not upcoming. */
+export function nextOccISO(l, todayISO) {
+  if (!l) return null;
+  if (l.eventType === 'one-time') {
+    if (!l.eventDate) return null;
+    const end = l.eventEndDate || l.eventDate;
+    if (end < todayISO) return null; // already ended
+    return getNextOccurrenceDate(l);
+  }
+  // venue → today; recurring → next in 60 days or null
+  return getNextOccurrenceDate(l);
+}
+
+/**
+ * Filter to upcoming listings, sorted by occurrence ascending.
+ *   extra(l)  → optional membership predicate (default: all upcoming).
+ *   keyFn(l)  → optional sort/filter key; when it returns null the item is
+ *               dropped. Defaults to the global next occurrence. Window pages
+ *               pass firstOccInRange so items sort by their in-window day.
+ */
+export function upcomingSorted(listings, todayISO, extra, keyFn) {
+  const key = keyFn || (l => nextOccISO(l, todayISO));
+  const out = [];
+  for (const l of listings) {
+    if (nextOccISO(l, todayISO) === null) continue; // must be upcoming
+    if (extra && !extra(l)) continue;
+    const occ = key(l);
+    if (!occ) continue;
+    out.push({ l, occ });
+  }
+  out.sort((a, b) => (a.occ < b.occ ? -1 : a.occ > b.occ ? 1 : 0));
+  return out.map(x => x.l);
+}
+
+// ── Formatting ─────────────────────────────────────────────────────────────
+
+function formatTime(t) {
+  if (!t) return '';
+  const [hh, mm] = t.split(':').map(Number);
+  if (isNaN(hh)) return '';
+  const ampm = hh >= 12 ? 'PM' : 'AM';
+  const h12 = hh % 12 === 0 ? 12 : hh % 12;
+  return `${h12}:${String(mm || 0).padStart(2, '0')} ${ampm}`;
+}
+
+/** "YYYY-MM-DDTHH:MM" → { date: "Fri, Dec 19", time: "7:00 PM" } (relative-aware). */
+function formatOccurrence(occ, todayISO) {
+  if (!occ) return { date: '', time: '' };
+  const [datePart, timePart] = occ.split('T');
+  let dateStr = datePart || '';
+  const [y, m, d] = (datePart || '').split('-').map(Number);
+  if (y && m && d) {
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    if (datePart === todayISO) dateStr = 'Today';
+    else if (todayISO && datePart === addDaysISO(todayISO, 1)) dateStr = 'Tomorrow';
+    else {
+      dateStr = dt.toLocaleDateString('en-US', {
+        weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC',
+      });
+    }
+  }
+  return { date: dateStr, time: formatTime(timePart) };
+}
+
+function priceDisplay(l) {
+  if (l.price) return l.price;
+  if (l.costScale === 'Free') return 'Free';
+  if (l.costScale) return l.costScale;
+  return '';
+}
+
+function venueOf(l) {
+  if (l.venueName) return l.venueName;
+  const first = (l.location || '').split(',')[0].trim();
+  return /^\d/.test(first) ? '' : first;
+}
+
+function mapsUrl(l) {
+  if (l.lat && l.lng) return `https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lng}`;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.location || 'Knoxville, TN')}`;
+}
+
+// ── Shared CSS / signup block (matches functions/events/[slug].js style) ───────
+
+const PAGE_CSS = `
+:root{--accent:#FF8200;--navy:#1F3A5F;--dark:#0D0D0D;--yellow:#FFEB50;
+  --surface:#161616;--surface-2:#1e1e1e;--surface-3:#262626;--border:#ffffff1f;
+  --text:#f4f4f4;--text-2:#b7b7b7;--muted:#8a8a8a;--radius:14px;--radius-sm:9px;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--dark);color:var(--text);
+  font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55;}
+a{color:var(--accent);}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px 64px;}
+.topbar{border-bottom:1px solid var(--border);background:#111;}
+.topbar .wrap{padding:14px 18px;display:flex;align-items:center;gap:12px;}
+.brand{font-family:'Poppins',sans-serif;font-weight:800;font-size:1.15rem;color:var(--text);text-decoration:none;letter-spacing:-.02em;}
+.brand span{color:var(--accent);}
+.tagline{color:var(--text-2);font-size:.8rem;margin-left:auto;}
+h1{font-family:'Poppins',sans-serif;font-size:2rem;line-height:1.15;letter-spacing:-.02em;margin:26px 0 4px;}
+.sub{color:var(--text-2);font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px;}
+.intro{font-size:1.02rem;color:var(--text);margin:0 0 18px;max-width:680px;}
+.venue-meta{margin:2px 0 18px;font-size:.95rem;}
+.venue-meta p{margin:5px 0;}
+.venue-meta .label{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:1px;}
+.collnav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;}
+.collnav a{background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:5px 13px;font-size:.78rem;color:var(--text-2);text-decoration:none;white-space:nowrap;}
+.collnav a:hover{border-color:var(--accent);color:var(--text);}
+.collnav a.on{background:var(--accent);color:#fff;border-color:transparent;font-weight:700;}
+.count{color:var(--muted);font-size:.85rem;margin:0 0 14px;}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:12px;}
+.row{display:flex;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;text-decoration:none;color:var(--text);}
+.row:hover{background:var(--surface-2);}
+.row .thumb{width:104px;min-width:104px;height:104px;object-fit:cover;background:var(--surface-3);}
+.row .thumb-ph{width:104px;min-width:104px;height:104px;display:flex;align-items:center;justify-content:center;font-size:2rem;background:var(--surface-3);}
+.row .body{padding:11px 14px 11px 0;flex:1;min-width:0;}
+.row .r-when{color:var(--accent);font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;}
+.row .r-title{font-family:'Poppins',sans-serif;font-weight:700;font-size:1.02rem;margin:2px 0 3px;line-height:1.2;}
+.row .r-sub{color:var(--text-2);font-size:.82rem;}
+.row .r-tags{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;}
+.row .tag{background:var(--surface-3);border-radius:999px;padding:2px 9px;font-size:.68rem;color:var(--text-2);}
+.row .tag.cat{background:var(--accent);color:#fff;font-weight:700;}
+.empty{background:var(--surface-2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:var(--radius);padding:20px 22px;margin:8px 0 10px;}
+.empty h2{font-family:'Poppins',sans-serif;font-size:1.1rem;margin:0 0 6px;}
+.empty p{color:var(--text-2);margin:0 0 12px;}
+.empty .links a{display:inline-block;margin:0 14px 6px 0;}
+.foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--border);color:var(--muted);font-size:.82rem;}
+.foot a{color:var(--text-2);}
+.notfound{text-align:center;padding:80px 18px;}
+.notfound .big{font-size:3.6rem;margin-bottom:8px;}
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:#fff;text-decoration:none;
+  border:none;border-radius:var(--radius-sm);padding:11px 18px;font-weight:700;font-size:.9rem;cursor:pointer;font-family:inherit;}
+.btn.secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--border);}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px;}
+/* ── EMAIL SIGNUP (Kit via /api/subscribe) — copied from index.html ── */
+.kp-signup{background:var(--surface-2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:var(--radius);padding:16px 18px;margin:28px 0 16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;}
+.kp-signup .kp-copy{flex:1 1 260px;min-width:0;}
+.kp-signup h2{font-size:1.02rem;font-weight:700;margin:0 0 2px;color:var(--text);letter-spacing:-.01em;font-family:'Poppins',sans-serif;}
+.kp-signup p{font-size:.82rem;color:var(--text-2);margin:0;}
+.kp-signup form{display:flex;gap:8px;flex:1 1 300px;}
+.kp-signup input[type=email]{flex:1;min-width:0;padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.9rem;font-family:inherit;}
+.kp-signup button{background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:10px 16px;font-weight:700;font-size:.85rem;cursor:pointer;white-space:nowrap;font-family:inherit;}
+.kp-signup button:disabled{opacity:.6;cursor:default;}
+.kp-signup .kp-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;}
+.kp-signup .kp-msg{flex-basis:100%;font-size:.82rem;margin:0;color:var(--text-2);}
+.kp-signup .kp-msg.err{color:#ff6b6b;}
+@media (max-width:560px){.kp-signup form{flex-direction:column;}.kp-signup button{width:100%;}h1{font-size:1.55rem;}
+  .row .thumb,.row .thumb-ph{width:84px;min-width:84px;height:84px;}}
+`;
+
+function signupHtml(source) {
+  return `
+<section class="kp-signup" data-source="${esc(source || 'collection-page')}" aria-label="Weekly email signup">
+  <div class="kp-copy">
+    <h2>This weekend in Knoxville, in your inbox</h2>
+    <p>The best Knoxville events, every Thursday morning. Free, no spam, unsubscribe anytime.</p>
+  </div>
+  <form onsubmit="return kpSubscribe(event,this)" novalidate>
+    <input type="email" name="email" placeholder="you@email.com" autocomplete="email" aria-label="Email address" required/>
+    <input type="text" name="website" class="kp-hp" tabindex="-1" autocomplete="off" aria-hidden="true"/>
+    <button type="submit">Send me the picks</button>
+  </form>
+  <p class="kp-msg" role="status" aria-live="polite"></p>
+</section>`;
+}
+
+// kpSubscribe copied verbatim from index.html / event page so the POST to
+// /api/subscribe behaves identically on collection pages.
+const SIGNUP_JS = `
+async function kpSubscribe(ev, form){
+  ev.preventDefault();
+  var box=form.closest('.kp-signup'), msg=box.querySelector('.kp-msg'), btn=form.querySelector('button');
+  var email=(form.email.value||'').trim();
+  msg.classList.remove('err');
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)){ msg.textContent='Please enter a valid email address.'; msg.classList.add('err'); return false; }
+  btn.disabled=true; msg.textContent='Signing you up\\u2026';
+  try{
+    var r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email:email,source:box.dataset.source||'',website:form.website.value})});
+    var d=await r.json().catch(function(){return {};});
+    if(r.ok && d.ok){
+      form.style.display='none';
+      msg.textContent='You\\u2019re in! Check your inbox to confirm, then look for us Thursday morning.';
+      try{ localStorage.setItem('kp_subscribed','1'); }catch(e){}
+    }else{
+      msg.textContent = d.error==='invalid_email' ? 'Please enter a valid email address.' : 'Something went wrong. Please try again in a minute.';
+      msg.classList.add('err'); btn.disabled=false;
+    }
+  }catch(e){ msg.textContent='Something went wrong. Please try again in a minute.'; msg.classList.add('err'); btn.disabled=false; }
+  return false;
+}`;
+
+// Fixed collection routes, for the in-page nav row.
+const COLLECTIONS = [
+  { path: '/this-weekend', label: 'This weekend' },
+  { path: '/tonight', label: 'Tonight' },
+  { path: '/free', label: 'Free' },
+  { path: '/live-music', label: 'Live music' },
+  { path: '/date-night', label: 'Date night' },
+  { path: '/with-kids', label: 'With kids' },
+];
+
+function collNav(activePath) {
+  const links = COLLECTIONS.map(c =>
+    `<a href="${c.path}"${c.path === activePath ? ' class="on"' : ''}>${esc(c.label)}</a>`
+  ).join('');
+  return `<nav class="collnav" aria-label="Event collections">${links}</nav>`;
+}
+
+function pageHead(title, desc, canonical, image) {
+  const t = esc(title);
+  const d = esc(desc);
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>${t}</title>
+<meta name="description" content="${d}"/>
+<meta name="robots" content="index, follow"/>
+<link rel="canonical" href="${esc(canonical)}"/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="${esc(canonical)}"/>
+<meta property="og:title" content="${t}"/>
+<meta property="og:description" content="${d}"/>
+<meta property="og:image" content="${esc(image || FALLBACK_IMAGE)}"/>
+<meta property="og:site_name" content="Knox Pulse"/>
+<meta property="og:locale" content="en_US"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="${t}"/>
+<meta name="twitter:description" content="${d}"/>
+<meta name="twitter:image" content="${esc(image || FALLBACK_IMAGE)}"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@700;800&display=swap"/>
+<style>${PAGE_CSS}</style>
+</head>`;
+}
+
+function topbar() {
+  return `<header class="topbar"><div class="wrap">
+    <a class="brand" href="/">Knox<span>Pulse</span></a>
+    <span class="tagline">Your guide to Knoxville's rhythm</span>
+  </div></header>`;
+}
+
+function listRow(l, todayISO, occFor) {
+  const venue = venueOf(l);
+  const sub = [venue, l.neighborhood].filter(Boolean).join(' · ');
+  const price = priceDisplay(l);
+  let when;
+  if (l.eventType === 'venue') {
+    when = l.startTime ? `Opens ${formatTime(l.startTime)}` : 'Open daily';
+  } else {
+    const occ = occFor ? occFor(l) : getNextOccurrenceDate(l);
+    const { date, time } = formatOccurrence(occ, todayISO);
+    when = [date, time].filter(Boolean).join(' · ');
+  }
+  const tags = [
+    l.category ? `<span class="tag cat">${esc(l.category)}</span>` : '',
+    price ? `<span class="tag">${esc(price)}</span>` : '',
+    l.ageRestrictions ? `<span class="tag">${esc(l.ageRestrictions)}</span>` : '',
+  ].filter(Boolean).join('');
+  const thumb = l.image
+    ? `<img class="thumb" src="${esc(l.image)}" alt="" loading="lazy" width="104" height="104"/>`
+    : `<div class="thumb-ph">${esc(l.emoji || '📍')}</div>`;
+  return `<li><a class="row" href="/events/${slugFor(l)}">
+    ${thumb}
+    <div class="body">
+      ${when ? `<div class="r-when">${esc(when)}</div>` : ''}
+      <div class="r-title">${esc(l.title)}</div>
+      ${sub ? `<div class="r-sub">${esc(sub)}</div>` : ''}
+      ${tags ? `<div class="r-tags">${tags}</div>` : ''}
+    </div>
+  </a></li>`;
+}
+
+function emptyBlock(exceptPath) {
+  const others = COLLECTIONS.filter(c => c.path !== exceptPath)
+    .map(c => `<a href="${c.path}">${esc(c.label)}</a>`).join('');
+  return `<div class="empty">
+    <h2>Nothing upcoming right now</h2>
+    <p>We don't have anything on the calendar here at the moment — check back soon, or try another collection:</p>
+    <div class="links"><a href="/">All events</a>${others}</div>
+  </div>`;
+}
+
+// ── Public page builders ───────────────────────────────────────────────────
+
+/**
+ * Build a full collection page.
+ * opts: { title, description, intro, canonicalPath, activePath, source,
+ *         listings (already sorted upcoming), image, metaHtml }
+ */
+export function renderCollectionPage(opts) {
+  const {
+    title, description, intro, canonicalPath, activePath,
+    source, listings = [], image, metaHtml = '', occFor,
+  } = opts;
+  const canonical = `${SITE}${canonicalPath}`;
+  const todayISO = etParts().iso;
+
+  const count = listings.length;
+  const listHtml = count
+    ? `<p class="count">${count} upcoming ${count === 1 ? 'event' : 'events'}, soonest first.</p>
+       <ul class="list">${listings.map(l => listRow(l, todayISO, occFor)).join('')}</ul>`
+    : emptyBlock(activePath);
+
+  const sub = title.split(' — ')[0];
+
+  const body = `<body>
+${topbar()}
+<main class="wrap">
+  <h1>${esc(sub)}</h1>
+  <p class="sub">Knoxville, TN</p>
+  ${collNav(activePath)}
+  ${metaHtml}
+  ${intro ? `<p class="intro">${esc(intro)}</p>` : ''}
+  ${listHtml}
+  ${signupHtml(source)}
+  <div class="foot">
+    <p><a href="/">← All Knoxville events</a> · <a href="/this-weekend">This weekend</a> · <a href="/tonight">Tonight</a></p>
+    <p>Knox Pulse — your guide to Knoxville's rhythm.</p>
+  </div>
+</main>
+<script>${SIGNUP_JS}</script>
+</body>
+</html>`;
+
+  return pageHead(title, description, canonical, image) + body;
+}
+
+/** Styled 404 (HTTP 404) for unknown / below-threshold neighborhood & venue. */
+export function render404(what) {
+  const head = pageHead(
+    `${what || 'Page'} not found — Knox Pulse`,
+    `This Knox Pulse page could not be found. Browse all Knoxville events instead.`,
+    `${SITE}/`,
+    FALLBACK_IMAGE
+  );
+  const others = COLLECTIONS.map(c => `<a href="${c.path}">${esc(c.label)}</a>`).join(' · ');
+  return head + `<body>
+${topbar()}
+<main class="wrap notfound">
+  <div class="big">🧭</div>
+  <h1>We couldn't find that page</h1>
+  <p style="color:var(--text-2);max-width:520px;margin:10px auto 24px;">It may have moved, or the link is out of date. Here's where to go next:</p>
+  <div class="actions" style="justify-content:center;">
+    <a class="btn" href="/">Browse all events</a>
+    <a class="btn secondary" href="/this-weekend">This weekend in Knoxville</a>
+  </div>
+  <p style="color:var(--text-2);margin-top:22px;">${others}</p>
+</main>
+</body>
+</html>`;
+}
+
+const HTML_HEADERS = {
+  'Content-Type': 'text/html;charset=UTF-8',
+  'Cache-Control': 'public, max-age=300, s-maxage=3600',
+};
+
+/** Load listings.json via env.ASSETS (same pattern as the event page). */
+export async function loadListings(context) {
+  const url = new URL(context.request.url);
+  const resp = await context.env.ASSETS.fetch(
+    new Request(new URL('/data/listings.json', url.origin).toString())
+  );
+  return resp.json();
+}
+
+/** Venue metadata (address/map/links) picked from the richest matching listing. */
+export function venueMetaHtml(listing) {
+  const rows = [];
+  const venue = listing.venueName || venueOf(listing);
+  if (listing.location) {
+    rows.push(`<p><span class="label">Address</span>📍 <a href="${esc(mapsUrl(listing))}" target="_blank" rel="noopener">${esc(listing.location)}</a></p>`);
+  } else {
+    rows.push(`<p><span class="label">Find it</span>📍 <a href="${esc(mapsUrl(listing))}" target="_blank" rel="noopener">${esc(venue || 'Knoxville, TN')} on Google Maps</a></p>`);
+  }
+  const links = [];
+  if (listing.website) links.push(`<a href="${esc(listing.website)}" target="_blank" rel="noopener">🌐 Website</a>`);
+  if (listing.instagram) links.push(`<a href="https://instagram.com/${esc(listing.instagram)}" target="_blank" rel="noopener">📷 @${esc(listing.instagram)}</a>`);
+  if (links.length) rows.push(`<p><span class="label">Links</span>${links.join(' &nbsp; ')}</p>`);
+  return `<div class="venue-meta">${rows.join('')}</div>`;
+}
+
+export { SITE, venueOf, mapsUrl };
