@@ -617,6 +617,22 @@ new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','GTM-5MW9432G');</script>
+<style>
+/* ── EMAIL SIGNUP (Kit via /api/subscribe) ── */
+.kp-signup{background:var(--surface-2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;}
+.kp-signup .kp-copy{flex:1 1 260px;min-width:0;}
+.kp-signup h2{font-size:1.02rem;font-weight:700;margin:0 0 2px;color:var(--text);letter-spacing:-.01em;}
+.kp-signup p{font-size:.82rem;color:var(--text-2);margin:0;}
+.kp-signup form{display:flex;gap:8px;flex:1 1 300px;}
+.kp-signup input[type=email]{flex:1;min-width:0;padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.9rem;font-family:inherit;}
+.kp-signup button{background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:10px 16px;font-weight:700;font-size:.85rem;cursor:pointer;white-space:nowrap;font-family:inherit;}
+.kp-signup button:disabled{opacity:.6;cursor:default;}
+.kp-signup .kp-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;}
+.kp-signup .kp-msg{flex-basis:100%;font-size:.82rem;margin:0;color:var(--text-2);}
+.kp-signup .kp-msg.err{color:#ff6b6b;}
+.kp-signup.kp-compact{margin:4px 0 20px;}
+@media (max-width:520px){.kp-signup form{flex-direction:column;}.kp-signup button{width:100%;}}
+</style>
 </head>
 <body>
 
@@ -841,6 +857,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <div id="map-container"><div id="map"></div></div>
 <main id="main-content">
+  <section class="kp-signup" data-source="homepage" aria-label="Weekly email signup">
+    <div class="kp-copy">
+      <h2>This weekend in Knoxville, in your inbox</h2>
+      <p>The best Knoxville events, every Thursday morning. Free, no spam, unsubscribe anytime.</p>
+    </div>
+    <form onsubmit="return kpSubscribe(event,this)" novalidate>
+      <input type="email" name="email" placeholder="you@email.com" autocomplete="email" aria-label="Email address" required/>
+      <input type="text" name="website" class="kp-hp" tabindex="-1" autocomplete="off" aria-hidden="true"/>
+      <button type="submit">Send me the picks</button>
+    </form>
+    <p class="kp-msg" role="status" aria-live="polite"></p>
+  </section>
   <div id="no-results-msg" style="display:none;padding:12px 16px;background:var(--surface-2);border-radius:10px;color:var(--muted);font-size:.88rem;margin-bottom:14px;"></div>
   <div class="grid" id="main-grid"></div>
   <div id="load-more-wrap" style="display:none;text-align:center;padding:16px 0 4px;">
@@ -882,6 +910,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div style="margin-bottom:20px;">
         <button class="suggest-edit-btn" onclick="openEditModal()">✏️ Suggest an Edit</button>
       </div>
+      <section class="kp-signup kp-compact" data-source="event" aria-label="Weekly email signup">
+        <div class="kp-copy">
+          <h2>Never miss a weekend like this</h2>
+          <p>Get our Knoxville picks every Thursday.</p>
+        </div>
+        <form onsubmit="return kpSubscribe(event,this)" novalidate>
+          <input type="email" name="email" placeholder="you@email.com" autocomplete="email" aria-label="Email address" required/>
+          <input type="text" name="website" class="kp-hp" tabindex="-1" autocomplete="off" aria-hidden="true"/>
+          <button type="submit">Send me the picks</button>
+        </form>
+        <p class="kp-msg" role="status" aria-live="polite"></p>
+      </section>
       <div class="modal-section" id="photos-section">
         <h3>📸 Photos</h3>
         <div class="photo-grid" id="photo-grid"></div>
@@ -3263,5 +3303,34 @@ setTimeout(function(){
   </div>
 </footer>
 
+<script>
+/* Email signup → /api/subscribe (Cloudflare function → Kit form 10347192) */
+(function(){
+  try{ if(localStorage.getItem('kp_subscribed')==='1'){ document.querySelectorAll('.kp-signup').forEach(function(el){el.style.display='none';}); } }catch(e){}
+})();
+async function kpSubscribe(ev, form){
+  ev.preventDefault();
+  var box=form.closest('.kp-signup'), msg=box.querySelector('.kp-msg'), btn=form.querySelector('button');
+  var email=(form.email.value||'').trim();
+  msg.classList.remove('err');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ msg.textContent='Please enter a valid email address.'; msg.classList.add('err'); return false; }
+  btn.disabled=true; msg.textContent='Signing you up…';
+  try{
+    var r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email:email,source:box.dataset.source||'',website:form.website.value})});
+    var d=await r.json().catch(function(){return {};});
+    if(r.ok && d.ok){
+      form.style.display='none';
+      msg.textContent='You\u2019re in! Check your inbox to confirm, then look for us Thursday morning.';
+      try{ localStorage.setItem('kp_subscribed','1'); }catch(e){}
+      try{ (window.dataLayer=window.dataLayer||[]).push({event:'newsletter_signup',signup_source:box.dataset.source||''}); }catch(e){}
+    }else{
+      msg.textContent = d.error==='invalid_email' ? 'Please enter a valid email address.' : 'Something went wrong. Please try again in a minute.';
+      msg.classList.add('err'); btn.disabled=false;
+    }
+  }catch(e){ msg.textContent='Something went wrong. Please try again in a minute.'; msg.classList.add('err'); btn.disabled=false; }
+  return false;
+}
+</script>
 </body>
 </html>
