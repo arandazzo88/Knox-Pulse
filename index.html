@@ -314,6 +314,18 @@ main{max-width:1280px;margin:0 auto;padding:24px;}
 .org-form input,.org-form select,.org-form textarea{width:100%;padding:9px 12px;border-radius:8px;border:1px solid #ffffff20;background:#ffffff08;color:var(--text);font-size:.85rem;}
 .org-form textarea{min-height:60px;resize:vertical;}
 .org-submit{margin-top:16px;padding:10px 28px;background:var(--orange);border:none;border-radius:20px;color:#fff;cursor:pointer;font-weight:700;font-size:.95rem;}
+/* THANK-YOU PANEL (post-submission) */
+#thankyou-modal .modal{max-width:520px;}
+.ty-link{display:inline-block;color:var(--orange);font-weight:700;font-size:.95rem;text-decoration:none;}
+.ty-link:hover{text-decoration:underline;}
+.ty-path{font-size:.78rem;color:var(--muted);word-break:break-all;margin-top:2px;}
+.ty-actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0;}
+.ty-btn{padding:9px 18px;background:var(--surface-3);border:1px solid var(--border-hover);border-radius:20px;color:var(--text);cursor:pointer;font-weight:600;font-size:.85rem;}
+.ty-btn:hover{border-color:var(--orange);}
+.ty-btn-primary{background:var(--orange);border-color:var(--orange);color:#fff;}
+.ty-badge-wrap{margin-top:8px;padding-top:16px;border-top:1px solid var(--border);}
+.ty-badge-label{display:block;font-size:.82rem;color:var(--text-2);font-weight:600;margin-bottom:8px;}
+.ty-badge-box{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border-hover);background:var(--surface-2);color:var(--text-2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.75rem;line-height:1.4;resize:vertical;}
 /* EMPTY STATE */
 #empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
 #empty-state p{font-size:1.1rem;}
@@ -973,6 +985,33 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </div>
 
+<!-- Thank-you panel shown after a successful public event submission (Package 9) -->
+<div class="modal-overlay" id="thankyou-modal">
+  <div class="modal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeThankYouModal()" aria-label="Close">✕</button>
+      <h2 style="margin-bottom:6px;">🎉 Thanks — your event is in!</h2>
+      <p style="color:var(--text-2);font-size:.9rem;line-height:1.5;margin-bottom:18px;">
+        We review submissions and publish upcoming ones. Here's your event's page to share.
+      </p>
+
+      <a id="ty-event-link" class="ty-link" href="/" target="_blank" rel="noopener">🔗 View your event page</a>
+      <div id="ty-event-path" class="ty-path"></div>
+
+      <div class="ty-actions">
+        <button type="button" class="ty-btn ty-btn-primary" onclick="thankYouShare()">📤 Share it</button>
+        <button type="button" class="ty-btn" onclick="thankYouCopyLink()">🔗 Copy link</button>
+      </div>
+
+      <div class="ty-badge-wrap">
+        <label for="ty-badge-snippet" class="ty-badge-label">Add a “Featured on Knox Pulse” badge to your site</label>
+        <textarea id="ty-badge-snippet" class="ty-badge-box" readonly rows="4" spellcheck="false" onclick="this.select()"></textarea>
+        <button type="button" class="ty-btn" style="margin-top:8px;" onclick="thankYouCopyBadge()">📋 Copy badge code</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- UNIFIED EVENT FORM — moves between #org-form-slot and #admin-form-slot via DOM move pattern -->
 <div id="ef-form" style="display:none;">
   <input type="hidden" id="ef-edit-id"/>
@@ -1329,10 +1368,10 @@ async function initFromFirestore(){
     localStorage.setItem('kp_photos', JSON.stringify(localPhotos));
 
     // ── Edit requests ────────────────────────────────────────
-    const erSnap = await db.collection('editRequests')
-      .orderBy('submittedAt', 'desc').get();
-    editRequests = erSnap.docs.map(d => ({ docId: d.id, ...d.data() }));
-    localStorage.setItem('kp_edits', JSON.stringify(editRequests));
+    // No longer read client-side: editRequests carry submitter PII and the
+    // collection is locked (firestore rules read:if false). The admin
+    // Edit-Requests tab now loads them from GET /api/admin-edits (admin-auth
+    // gated, server-side service-account read). See loadAndRenderEdits().
 
   } catch(err) {
     console.warn('Firestore unavailable — using cached data.', err);
@@ -2527,6 +2566,80 @@ async function efHandlePublicSubmit(){
       catch(mailErr){ console.warn('Submission email notification failed:',mailErr); }
     }
   }catch(e){console.warn('Event not saved to Firestore:',e);}
+  // Additive thank-you panel: future event page link + share + copy-paste badge.
+  // Runs after the submission is accepted (and the Firestore write attempted);
+  // wrapped so it can never disturb the submit flow.
+  try{ showSubmissionThankYou({...event, id}); }
+  catch(tyErr){ console.warn('Thank-you panel failed:',tyErr); }
+}
+
+// ============================================================
+// SUBMISSION THANK-YOU PANEL (Package 9)
+// Shows the future /events/<slug> link, a Share button, and a copy-paste
+// "Find us on Knox Pulse" badge snippet. Purely additive.
+// ============================================================
+let _tyShareUrl = '';
+let _tyShareTitle = '';
+
+function showSubmissionThankYou(listing){
+  const path = eventPath(listing);                 // /events/<slug>
+  const url  = window.location.origin + path;      // absolute URL for sharing/badge
+  _tyShareUrl = url;
+  _tyShareTitle = listing.title || 'My event on Knox Pulse';
+
+  const linkEl = document.getElementById('ty-event-link');
+  if(linkEl){ linkEl.href = path; linkEl.textContent = '🔗 View your event page'; }
+  const pathEl = document.getElementById('ty-event-path');
+  if(pathEl){ pathEl.textContent = path; }
+
+  const snip = document.getElementById('ty-badge-snippet');
+  if(snip){ snip.value = tyBadgeSnippet(url); }
+
+  const m = document.getElementById('thankyou-modal');
+  if(m) m.classList.add('open');
+}
+
+// The copy-paste badge an organizer drops on their own site. Anchor → the
+// event's /events/<slug> page with a small "Featured on Knox Pulse" label.
+function tyBadgeSnippet(url){
+  return '<a href="'+url+'" target="_blank" rel="noopener" '
+    + 'style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;'
+    + 'background:#FF8200;color:#ffffff;font:600 13px/1 Inter,Helvetica,Arial,sans-serif;'
+    + 'text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.15);">'
+    + '\u26A1 Featured on Knox Pulse</a>';
+}
+
+function closeThankYouModal(){
+  const m = document.getElementById('thankyou-modal');
+  if(m) m.classList.remove('open');
+}
+
+function thankYouShare(){
+  if(navigator.share){
+    navigator.share({ title:_tyShareTitle, url:_tyShareUrl }).catch(()=>{});
+  } else {
+    thankYouCopyLink();
+  }
+}
+
+function thankYouCopyLink(){
+  const url=_tyShareUrl;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(()=>showToast('Link copied!')).catch(()=>prompt('Copy this link:',url));
+  } else {
+    prompt('Copy this link:',url);
+  }
+}
+
+function thankYouCopyBadge(){
+  const snip=document.getElementById('ty-badge-snippet');
+  const text=snip?snip.value:'';
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>showToast('Badge code copied!')).catch(()=>{ if(snip) snip.select(); prompt('Copy the badge code:',text); });
+  } else {
+    if(snip) snip.select();
+    prompt('Copy the badge code:',text);
+  }
 }
 
 // Email the owner about a new public event submission. Mirrors
@@ -2784,7 +2897,7 @@ function adminTab(tab){
   if(tab==='listings') renderAdminListings();
   if(tab==='add') openEfForm('admin-form-slot','admin');
   if(tab==='community') renderAdminCommunity();
-  if(tab==='edits') renderAdminEdits();
+  if(tab==='edits') loadAndRenderEdits();
   if(tab==='crawled') renderAdminCrawled();
 }
 
@@ -2839,6 +2952,38 @@ function renderAdminCommunity(){
     </div>`).join('');
 }
 
+// Load edit requests from the admin-gated server function, then render.
+// Handles 401 (session gone), 503 (backend not configured) and other errors
+// gracefully — never throws, never leaves the tab blank.
+async function loadAndRenderEdits(){
+  const el=document.getElementById('admin-edits-list');
+  if(el) el.innerHTML='<p style="color:var(--muted);font-size:.85rem;">Loading edit requests…</p>';
+  try{
+    const r=await fetch('/api/admin-edits',{credentials:'same-origin'});
+    if(r.status===401){
+      if(el) el.innerHTML='<p style="color:var(--muted);font-size:.85rem;">Session expired — please close and log in again.</p>';
+      return;
+    }
+    if(r.status===503){
+      const d=await r.json().catch(()=>({}));
+      const detail=d&&d.error&&!/backend not configured/i.test(d.error)?(' — '+esc(d.error)):'';
+      if(el) el.innerHTML='<p style="color:var(--muted);font-size:.85rem;">Edit-requests backend not configured'+detail+'. Add the FIREBASE_SERVICE_ACCOUNT secret in Cloudflare Pages.</p>';
+      return;
+    }
+    if(!r.ok){
+      if(el) el.innerHTML='<p style="color:var(--muted);font-size:.85rem;">Couldn’t load edit requests (error '+r.status+').</p>';
+      return;
+    }
+    const data=await r.json().catch(()=>({}));
+    editRequests=(data.editRequests||[]);
+    localStorage.setItem('kp_edits',JSON.stringify(editRequests));
+    renderAdminEdits();
+  }catch(e){
+    console.warn('Edit-requests load failed:',e);
+    if(el) el.innerHTML='<p style="color:var(--muted);font-size:.85rem;">Couldn’t reach the edit-requests service.</p>';
+  }
+}
+
 function renderAdminEdits(){
   const el=document.getElementById('admin-edits-list');
   const pending=editRequests.filter(r=>r.status==='pending');
@@ -2851,7 +2996,7 @@ function renderAdminEdits(){
     <div class="admin-listing-row" style="flex-direction:column;align-items:flex-start;gap:6px;padding:12px 10px;">
       <div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
         <span class="alr-title" style="font-size:.9rem;">${r.listingTitle||r.listingId}</span>
-        <span style="font-size:.7rem;color:var(--muted);">${r.submittedAt?.toDate?r.submittedAt.toDate().toLocaleDateString():''}</span>
+        <span style="font-size:.7rem;color:var(--muted);">${r.submittedAt?.toDate?r.submittedAt.toDate().toLocaleDateString():(r.submittedAt?new Date(r.submittedAt).toLocaleDateString():'')}</span>
       </div>
       <div style="font-size:.75rem;color:var(--orange);">${labelMap[r.editType]||r.editType}</div>
       <div style="font-size:.82rem;color:var(--text);line-height:1.4;white-space:pre-wrap;">${esc(r.proposedChanges)}</div>
@@ -3172,6 +3317,7 @@ async function submitEditRequest(){
 
 document.getElementById('detail-modal').addEventListener('click',function(e){if(e.target===this) closeModal();});
 document.getElementById('org-modal').addEventListener('click',function(e){if(e.target===this) closeOrgModal();});
+(function(){const ty=document.getElementById('thankyou-modal');if(ty)ty.addEventListener('click',function(e){if(e.target===this)closeThankYouModal();});})();
 // Browser back button closes detail modal
 window.addEventListener('popstate',function(){
   const modal=document.getElementById('detail-modal');

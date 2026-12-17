@@ -64,15 +64,18 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Edit requests — anyone can read and create.
-    // KNOWN LIMITATION: read stays open because the admin Community/Edit-Requests
-    // tab is a pure client-side read with the public web API key (there is no
-    // Firebase Auth yet). That means the submitter-contact (PII) on these docs is
-    // publicly readable. Locking read would break the admin view. Proper fix is
-    // to add Firebase Auth (or move the admin read behind a server function) and
-    // then set `read: if request.auth != null`. Create is validated/size-capped.
+    // Edit requests — anyone can create; NOBODY can read client-side.
+    // These docs carry submitter-contact PII, so public read is closed. The
+    // admin Edit-Requests tab no longer reads them from the browser; it calls
+    // the server function GET /api/admin-edits (gated by the admin JWT cookie),
+    // which reads server-side with a service account. Create stays open (the
+    // suggestion form is unauthenticated) but is validated/size-capped.
+    // NOTE: `read: if false` is the committed desired state — it only takes
+    // effect once `firebase deploy --only firestore:rules` is run. Deploy AFTER
+    // the Cloudflare Pages secret FIREBASE_SERVICE_ACCOUNT is set, so
+    // /api/admin-edits can serve the admin view the moment the read is locked.
     match /editRequests/{docId} {
-      allow read: if true;
+      allow read: if false;
       allow create: if isShortString(request.resource.data.proposedChanges, 5000)
                     && fieldsOk();
       allow update: if false;
