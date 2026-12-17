@@ -2,3 +2,8 @@ __pycache__/
 node_modules/
 package-lock.json
 package.json
+
+# Local Cloudflare config — never commit a real wrangler.toml (see wrangler.toml.example).
+wrangler.toml
+.dev.vars
+.wrangler/

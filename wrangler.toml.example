@@ -1,0 +1,24 @@
+# EXAMPLE ONLY — this file is NOT used by the Cloudflare Pages build.
+#
+# Cloudflare Pages only reads a file literally named `wrangler.toml`. This
+# `.example` copy exists purely as a reference for the optional config-as-code
+# route described in docs/STATS-SETUP.md.
+#
+# The RECOMMENDED way to bind the stats database is the dashboard
+# (Pages project → Settings → Functions → D1 database bindings → `STATS`).
+# See docs/STATS-SETUP.md.
+#
+# If you really want to use a wrangler.toml instead:
+#   1. `cp wrangler.toml.example wrangler.toml`
+#   2. Replace <YOUR_DATABASE_ID> below with the id from `wrangler d1 create`.
+#   3. Keep `wrangler.toml` LOCAL — it is git-ignored. Committing one that
+#      references a database that isn't actually bound can break the live
+#      Pages deploy.
+
+name = "knox-pulse"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "STATS"              # exposed on env.STATS in functions/
+database_name = "knoxpulse_stats"
+database_id = "<YOUR_DATABASE_ID>"
