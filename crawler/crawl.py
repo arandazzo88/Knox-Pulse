@@ -624,6 +624,10 @@ def derive_time_of_day(time_str):
 
 
 NEIGHBORHOOD_KEYWORDS = {
+    # Outlying Knox-area cities first, so a specific city match wins over the
+    # generic "Downtown" default below.
+    "Gatlinburg": ["gatlinburg"],
+    "Lenoir City": ["lenoir city"],
     "Downtown": [
         "market square", "gay street", "old city", "world's fair", "convention center",
         "civic auditorium", "main street", "summit", "henley", "clinch", "downtown",
@@ -1804,7 +1808,7 @@ def crawl_scruffycity(page, state):
 KNOXVILLE_AREA_CITIES = {
     "knoxville", "farragut", "alcoa", "maryville", "oak ridge", "powell",
     "kodak", "sevierville", "pigeon forge", "clinton", "lenoir city",
-    "kingston", "halls", "hardin valley",
+    "kingston", "halls", "hardin valley", "gatlinburg",
 }
 
 
