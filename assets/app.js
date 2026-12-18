@@ -816,32 +816,32 @@ function buildCard(l){
   const photos=localPhotos[l.id]||[];
   const _cardImg=imgSrc(l);
   const imgHtml=photos.length
-    ? `<img class="card-img" src="${photos[0]}" alt="${l.title}" loading="lazy" width="400" height="160"/>`
+    ? `<img class="card-img" src="${esc(photos[0])}" alt="${esc(l.title)}" loading="lazy" width="400" height="160"/>`
     : _cardImg
-      ? `<img class="card-img" src="${_cardImg}" alt="${l.title}" loading="lazy" width="400" height="160" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="card-img-placeholder" style="display:none">${l.emoji||'📍'}</div>`
-      : `<div class="card-img-placeholder">${l.emoji||'📍'}</div>`;
+      ? `<img class="card-img" src="${esc(_cardImg)}" alt="${esc(l.title)}" loading="lazy" width="400" height="160" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="card-img-placeholder" style="display:none">${esc(l.emoji)||'📍'}</div>`
+      : `<div class="card-img-placeholder">${esc(l.emoji)||'📍'}</div>`;
 
   const price=priceDisplay(l);
   const venueDisplay=l.venueName||(!/^\d/.test((l.location||'').split(',')[0].trim())?(l.location||'').split(',')[0].trim():'');
   const happeningToday=isHappeningOnDate(l,todayStr());
-  return `<div class="card" onclick="openDetail('${l.id}')">
+  return `<div class="card" role="button" tabindex="0" aria-label="${esc(l.title)} — ${esc(l.category)}. View details." onclick="openDetail('${l.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail('${l.id}');}">
     ${imgHtml}
     <div class="card-body">
       <div class="card-chips">
         ${happeningToday?'<span class="chip" style="background:var(--accent);color:#fff;font-weight:700;font-size:.65rem;">Today</span>':''}
-        <span class="chip chip-cat">${l.category}</span>
-        <span class="chip ${l.indoorOutdoor==='Indoor'?'chip-indoor':l.indoorOutdoor==='Outdoor'?'chip-outdoor':'chip-indoor'}">${l.indoorOutdoor}</span>
-        ${l.ageRestrictions!=='All Ages'?`<span class="chip chip-age">${l.ageRestrictions}</span>`:''}
+        <span class="chip chip-cat">${esc(l.category)}</span>
+        <span class="chip ${l.indoorOutdoor==='Indoor'?'chip-indoor':l.indoorOutdoor==='Outdoor'?'chip-outdoor':'chip-indoor'}">${esc(l.indoorOutdoor)}</span>
+        ${l.ageRestrictions!=='All Ages'?`<span class="chip chip-age">${esc(l.ageRestrictions)}</span>`:''}
         ${l.underground?`<span class="chip chip-ug">🔒 Underground</span>`:''}
         ${l.strollerFriendly?`<span class="chip" style="background:#ffffff15;color:var(--text-2);font-size:.65rem;">🍼 Stroller OK</span>`:''}
-        ${l.neighborhood?`<span class="chip chip-dist" style="font-size:.65rem;">${l.neighborhood}</span>`:''}
+        ${l.neighborhood?`<span class="chip chip-dist" style="font-size:.65rem;">${esc(l.neighborhood)}</span>`:''}
       </div>
-      <div class="card-title">${l.title}</div>
-      ${venueDisplay?`<div class="card-venue">🏠 ${venueDisplay}</div>`:''}
-      <div class="card-loc">📍 ${l.location}</div>
-      ${schedLine?`<div class="next-occ">🗓 ${schedLine}</div>`:''}
-      ${price?`<div class="card-price">${price}</div>`:''}
-      <div class="card-desc">${l.description}</div>
+      <div class="card-title">${esc(l.title)}</div>
+      ${venueDisplay?`<div class="card-venue">🏠 ${esc(venueDisplay)}</div>`:''}
+      <div class="card-loc">📍 ${esc(l.location)}</div>
+      ${schedLine?`<div class="next-occ">🗓 ${esc(schedLine)}</div>`:''}
+      ${price?`<div class="card-price">${esc(price)}</div>`:''}
+      <div class="card-desc">${esc(l.description)}</div>
       <div class="rating-row">
         <span class="stars">${starsHtml(avg)}</span>
         ${avg?`<span class="review-count">${avg} · ${(localReviews[l.id]||[]).length} review${(localReviews[l.id]||[]).length!==1?'s':''}</span>`:''}
@@ -938,10 +938,10 @@ function openDetail(id){
   const imgArea=document.getElementById('modal-img-area');
   const _modalImg=imgSrc(l);
   imgArea.innerHTML=photos.length
-    ? `<img class="modal-img" src="${photos[0]}" alt="${l.title}"/>`
+    ? `<img class="modal-img" src="${esc(photos[0])}" alt="${esc(l.title)}"/>`
     : _modalImg
-      ? `<img class="modal-img" src="${_modalImg}" alt="${l.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="modal-img-placeholder" style="display:none">${l.emoji||'📍'}</div>`
-      : `<div class="modal-img-placeholder">${l.emoji||'📍'}</div>`;
+      ? `<img class="modal-img" src="${esc(_modalImg)}" alt="${esc(l.title)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="modal-img-placeholder" style="display:none">${esc(l.emoji)||'📍'}</div>`
+      : `<div class="modal-img-placeholder">${esc(l.emoji)||'📍'}</div>`;
 
   document.getElementById('modal-title').textContent=l.title;
 
@@ -953,7 +953,7 @@ function openDetail(id){
   else{venueEl.textContent='';venueEl.style.display='none';}
 
   const locEl=document.getElementById('modal-loc');
-  locEl.innerHTML=`📍 <a href="${directionsUrl(l)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">${l.location}</a>`;
+  locEl.innerHTML=`📍 <a href="${esc(directionsUrl(l))}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">${esc(l.location)}</a>`;
 
   // Quick actions: Add to Calendar + a link to the full server-rendered page
   document.getElementById('modal-quick-actions').innerHTML=`
@@ -973,23 +973,23 @@ function openDetail(id){
   const contactSection=document.getElementById('modal-contact-section');
   const contactEl=document.getElementById('modal-contact');
   const links=[];
-  if(l.phone) links.push(`<a href="tel:${l.phone.replace(/[^\d+]/g,'')}" style="color:var(--orange);text-decoration:none;font-size:.85rem;">📞 ${l.phone}</a>`);
-  if(l.website) links.push(`<a href="${l.website}" target="_blank" rel="noopener" style="color:var(--orange);text-decoration:none;font-size:.85rem;">🌐 ${l.website.replace(/^https?:\/\//,'')}</a>`);
-  if(l.email) links.push(`<a href="mailto:${l.email}" style="color:var(--orange);text-decoration:none;font-size:.85rem;">✉️ ${l.email}</a>`);
-  if(l.instagram) links.push(`<a href="https://instagram.com/${l.instagram}" target="_blank" rel="noopener" style="color:var(--orange);text-decoration:none;font-size:.85rem;display:flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>@${l.instagram}</a>`);
+  if(l.phone) links.push(`<a href="tel:${esc(l.phone.replace(/[^\d+]/g,''))}" style="color:var(--orange);text-decoration:none;font-size:.85rem;">📞 ${esc(l.phone)}</a>`);
+  if(l.website){ const _wsafe=/^https?:\/\//i.test(l.website)?l.website:('https://'+l.website.replace(/^\/+/,'')); links.push(`<a href="${esc(_wsafe)}" target="_blank" rel="noopener" style="color:var(--orange);text-decoration:none;font-size:.85rem;">🌐 ${esc(l.website.replace(/^https?:\/\//,''))}</a>`); }
+  if(l.email) links.push(`<a href="mailto:${esc(l.email)}" style="color:var(--orange);text-decoration:none;font-size:.85rem;">✉️ ${esc(l.email)}</a>`);
+  if(l.instagram) links.push(`<a href="https://instagram.com/${esc(String(l.instagram).replace(/[^A-Za-z0-9._]/g,''))}" target="_blank" rel="noopener" style="color:var(--orange);text-decoration:none;font-size:.85rem;display:flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>@${esc(l.instagram)}</a>`);
   contactEl.innerHTML=links.join('');
   contactSection.style.display=links.length?'':'none';
 
   const chips=document.getElementById('modal-chips');
   chips.innerHTML=`
-    <span class="chip chip-cat">${l.category}</span>
-    <span class="chip ${l.indoorOutdoor==='Indoor'?'chip-indoor':l.indoorOutdoor==='Outdoor'?'chip-outdoor':'chip-indoor'}">${l.indoorOutdoor}</span>
-    <span class="chip chip-age">${l.ageRestrictions}</span>
-    ${l.timeOfDay?`<span class="chip chip-time">${l.timeOfDay}</span>`:''}
+    <span class="chip chip-cat">${esc(l.category)}</span>
+    <span class="chip ${l.indoorOutdoor==='Indoor'?'chip-indoor':l.indoorOutdoor==='Outdoor'?'chip-outdoor':'chip-indoor'}">${esc(l.indoorOutdoor)}</span>
+    <span class="chip chip-age">${esc(l.ageRestrictions)}</span>
+    ${l.timeOfDay?`<span class="chip chip-time">${esc(l.timeOfDay)}</span>`:''}
     ${l.underground?`<span class="chip chip-ug">🔒 Underground</span>`:''}
     ${l.strollerFriendly?`<span class="chip" style="background:#ffffff15;color:var(--text-2);">🍼 Stroller OK</span>`:''}
-    ${l.season?`<span class="chip" style="background:#ffffff15;color:var(--muted);">🌿 ${l.season}</span>`:''}
-    ${l.neighborhood?`<span class="chip chip-dist">📍 ${l.neighborhood}</span>`:''}
+    ${l.season?`<span class="chip" style="background:#ffffff15;color:var(--muted);">🌿 ${esc(l.season)}</span>`:''}
+    ${l.neighborhood?`<span class="chip chip-dist">📍 ${esc(l.neighborhood)}</span>`:''}
   `;
 
   // Map preview
@@ -1033,7 +1033,7 @@ function closeModal(){
 function renderPhotoGrid(id){
   const photos=localPhotos[id]||[];
   const grid=document.getElementById('photo-grid');
-  let html=photos.map(p=>`<img class="photo-thumb" src="${p}" />`).join('');
+  let html=photos.map(p=>`<img class="photo-thumb" src="${esc(p)}" alt="" />`).join('');
   html+=`<label class="photo-upload-label" onclick="document.getElementById('photo-input').click()">+</label>`;
   grid.innerHTML=html;
 }
@@ -1071,8 +1071,8 @@ function renderReviews(id){
   if(!revs.length){el.innerHTML='<p style="font-size:.85rem;color:var(--muted);margin-bottom:12px;">No reviews yet. Be the first!</p>';return;}
   el.innerHTML=revs.map(r=>`<div class="review-item">
     <span class="stars" style="font-size:.9rem;">${starsHtml(r.stars)}</span>
-    <p style="font-size:.85rem;margin-top:4px;">${r.text}</p>
-    <p class="rv-meta">${r.date}</p>
+    <p style="font-size:.85rem;margin-top:4px;">${esc(r.text)}</p>
+    <p class="rv-meta">${esc(r.date)}</p>
   </div>`).join('');
 }
 
@@ -1554,10 +1554,10 @@ function renderMapMarkers(listings){
     const avg=getAvgRating(l.id);
     const m=L.marker([l.lat,l.lng],{icon}).bindPopup(`
       <div class="map-popup">
-        <h4>${l.title}</h4>
-        <p>📍 ${l.neighborhood||l.location}</p>
-        <p>${l.costScale} · ${l.indoorOutdoor} · ${l.ageRestrictions}</p>
-        ${avg?`<p>⭐ ${avg}</p>`:''}
+        <h4>${esc(l.title)}</h4>
+        <p>📍 ${esc(l.neighborhood||l.location)}</p>
+        <p>${esc(l.costScale)} · ${esc(l.indoorOutdoor)} · ${esc(l.ageRestrictions)}</p>
+        ${avg?`<p>⭐ ${esc(String(avg))}</p>`:''}
         <button onclick="document.getElementById('btn-grid').click();openDetail('${l.id}')">View Details →</button>
       </div>`);
     m.addTo(leafletMap);
@@ -2323,6 +2323,65 @@ async function loadVenues(){
   try{applyFilters();}catch(e){console.error('applyFilters init error:',e);}
   try{injectListingsJsonLd();}catch(e){}
   initFromFirestore();
+})();
+
+// ============================================================
+// A11Y & UX: modal keyboard handling, focus management, scroll lock
+// Escape to close, Tab focus-trap, focus restore, body scroll lock.
+// Reuses each modal's own close button so existing cleanup logic runs.
+// ============================================================
+(function(){
+  var OVERLAYS=['detail-modal','org-modal','thankyou-modal','admin-modal','edit-modal'];
+  var lastFocus=null;
+
+  function topOpenOverlay(){
+    for(var i=OVERLAYS.length-1;i>=0;i--){
+      var el=document.getElementById(OVERLAYS[i]);
+      if(el&&el.classList.contains('open')) return el;
+    }
+    return null;
+  }
+  function anyOpen(){ return !!topOpenOverlay(); }
+  function focusables(root){
+    var sel='a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+    return Array.prototype.filter.call(root.querySelectorAll(sel),function(el){
+      return el.offsetParent!==null || el===document.activeElement;
+    });
+  }
+
+  document.addEventListener('keydown',function(e){
+    var ov=topOpenOverlay();
+    if(!ov) return;
+    if(e.key==='Escape'){
+      var btn=ov.querySelector('.modal-close');
+      if(btn){ e.preventDefault(); btn.click(); }
+      return;
+    }
+    if(e.key==='Tab'){
+      var f=focusables(ov);
+      if(!f.length) return;
+      var first=f[0], last=f[f.length-1];
+      if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+    }
+  });
+
+  OVERLAYS.forEach(function(id){
+    var el=document.getElementById(id);
+    if(!el) return;
+    new MutationObserver(function(){
+      var open=el.classList.contains('open');
+      if(open){
+        lastFocus=document.activeElement;
+        document.body.classList.add('kp-modal-open');
+        var target=el.querySelector('.modal-close')||(focusables(el)[0]);
+        if(target) setTimeout(function(){ try{ target.focus({preventScroll:true}); }catch(err){ try{target.focus();}catch(e2){} } },0);
+      } else {
+        if(!anyOpen()) document.body.classList.remove('kp-modal-open');
+        if(lastFocus && typeof lastFocus.focus==='function'){ try{ lastFocus.focus({preventScroll:true}); }catch(err){} lastFocus=null; }
+      }
+    }).observe(el,{attributes:true,attributeFilter:['class']});
+  });
 })();
 
 // Hard fallback: if grid is still empty after 500ms, render first 16 directly

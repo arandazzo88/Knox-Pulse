@@ -152,7 +152,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD3yqeVacl8BCvj0s9YeWkVNZknBFijZ_0&libraries=places&loading=async" async defer></script>
-<link rel="stylesheet" href="/assets/app.css?v=2735659b"/>
+<link rel="stylesheet" href="/assets/app.css?v=1f67d635"/>
 
 <!-- PWA -->
 <link rel="manifest" href="/manifest.json"/>
@@ -457,7 +457,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <!-- DETAIL MODAL -->
 <div class="modal-overlay" id="detail-modal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div id="modal-img-area"></div>
     <div class="modal-content">
       <button class="modal-close" onclick="closeModal()" aria-label="Close">✕</button>
@@ -517,7 +517,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <!-- ORGANIZER MODAL -->
 <div class="modal-overlay" id="org-modal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Submit an event">
     <div class="modal-content">
       <button class="modal-close" onclick="closeOrgModal()">✕</button>
       <h2 style="margin-bottom:16px;">🎟️ Submit an Event</h2>
@@ -528,7 +528,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <!-- Thank-you panel shown after a successful public event submission (Package 9) -->
 <div class="modal-overlay" id="thankyou-modal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Event submitted">
     <div class="modal-content">
       <button class="modal-close" onclick="closeThankYouModal()" aria-label="Close">✕</button>
       <h2 style="margin-bottom:6px;">🎉 Thanks — your event is in!</h2>
@@ -764,7 +764,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-<script src="/assets/app.js?v=c4ce2c30"></script>
+<script src="/assets/app.js?v=de686746"></script>
 
 <!-- ADMIN MODAL -->
 <div class="modal-overlay" id="admin-modal">
@@ -857,7 +857,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <!-- EDIT REQUEST MODAL -->
 <div class="modal-overlay" id="edit-modal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Suggest an edit">
     <div class="modal-content">
       <button class="modal-close" onclick="closeEditModal()">✕</button>
       <h2 style="margin-bottom:4px;">✏️ Suggest an Edit</h2>
