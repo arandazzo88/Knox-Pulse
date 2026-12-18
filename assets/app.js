@@ -1124,6 +1124,8 @@ function openEfForm(slotId, mode, listing) {
   if (!slot || !form) return;
   slot.appendChild(form);
   form.style.display = 'block';
+  // Default: not a community-event edit. adminEditCommunity() sets this after us.
+  editingCommunityId = null;
   document.getElementById('ef-btn-public').style.display = mode === 'public' ? 'block' : 'none';
   document.getElementById('ef-btn-admin').style.display  = mode === 'admin'  ? 'flex'  : 'none';
   document.getElementById('ef-admin-fields').style.display = mode === 'admin' ? 'block' : 'none';
@@ -1254,6 +1256,27 @@ function efReadForm(){
 async function efHandleAdminSave(){
   const data=efReadForm();
   if(!data.title){showToast('Title is required.');return;}
+
+  // Editing a submitted community event → write back to communityEvents, not
+  // the catalog. Preserves fields the editor form doesn't expose (e.g.
+  // contactName, submittedAt on the Firestore doc via merge).
+  if(editingCommunityId){
+    const cid=editingCommunityId; editingCommunityId=null;
+    const idx=communityEvents.findIndex(x=>x.id===cid);
+    if(idx>=0){
+      const updated={...communityEvents[idx],...data,id:cid};
+      communityEvents[idx]=updated;
+      localStorage.setItem('kp_events',JSON.stringify(communityEvents));
+      if(db){try{const {id:_id,...body}=updated; await db.collection('communityEvents').doc(cid).set(body,{merge:true});}catch(e){console.warn('Firestore community update failed:',e);}}
+    }
+    applyFilters();
+    showToast('Submitted event updated!');
+    document.getElementById('add-form-title').textContent='Add New Listing';
+    resetEfForm();
+    adminTab('community');
+    return;
+  }
+
   const editId=data.id;
   const id=editId||(data.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'_'+Date.now().toString(36));
   const listing={...data}; delete listing.id;
@@ -1636,6 +1659,10 @@ const CUSTOM_LISTINGS_KEY = 'kp_custom_listings';
 // Custom listings stored separately from community events
 let customListings = JSON.parse(localStorage.getItem(CUSTOM_LISTINGS_KEY)||'[]');
 
+// When set, the admin editor is editing a submitted community event (by id);
+// efHandleAdminSave then writes back to communityEvents instead of the catalog.
+let editingCommunityId = null;
+
 // Is this listing/event still worth displaying today?
 //   venue + recurring  → always (no single expiry date)
 //   one-time           → only when its eventEndDate (or eventDate if no end)
@@ -1645,7 +1672,8 @@ function isUpcomingEvent(l){
   if(l.eventType==='venue'||l.eventType==='recurring') return true;
   if(l.eventType==='one-time'){
     const end=(l.eventEndDate||'').trim()||(l.eventDate||'').trim();
-    if(!end) return false;
+    // No date at all → can't prove it's expired, so keep it.
+    if(!end) return true;
     return end>=todayStr();
   }
   // Unknown/legacy type: keep it (we can't prove it's expired).
@@ -1662,10 +1690,14 @@ function allListings(){
   // event that lives in both places from showing twice.
   // customListings is a legacy admin store (currently empty) kept for its
   // approve flow.
+  // Expiry: a one-time event is dropped from everything the public sees once
+  // its date has passed — this applies to the catalog (LISTINGS, incl. crawled
+  // imports) and community submissions alike, so nothing lingers past its date.
+  // Venues/recurring/dateless events are always kept (see isUpcomingEvent).
   const out=[], seen=new Set();
-  const upcomingCommunity=communityEvents.filter(isUpcomingEvent);
-  for(const l of [...LISTINGS, ...customListings, ...upcomingCommunity]){
+  for(const l of [...LISTINGS, ...customListings, ...communityEvents]){
     if(!l) continue;
+    if(!isUpcomingEvent(l)) continue;
     if(l.id){ if(seen.has(l.id)) continue; seen.add(l.id); }
     out.push(l);
   }
@@ -1785,16 +1817,57 @@ function renderAdminCrawled(){
 function renderAdminCommunity(){
   const el=document.getElementById('admin-community-list');
   if(!communityEvents.length){el.innerHTML='<p style="color:var(--muted);font-size:.85rem;">No submitted events yet.</p>';return;}
-  el.innerHTML=communityEvents.map(l=>`
-    <div class="admin-listing-row">
-      <span>${l.emoji||'🎟️'}</span>
-      <span class="alr-title">${l.title}</span>
-      <span class="alr-nbhd">${l.location}</span>
-      <div class="alr-actions">
-        <button class="btn-edit" onclick="promoteToListing('${l.id}')">✓ Approve</button>
-        <button class="btn-del" onclick="deleteCommunityEvent('${l.id}')">Delete</button>
+  const row=(l)=>{
+    const live=isUpcomingEvent(l);
+    const sched=esc(getScheduleLabel(l))||'<span style="color:var(--muted);">No date set</span>';
+    const inList=customListings.some(x=>x.id===l.id)||LISTINGS.some(x=>x.id===l.id);
+    const meta=[];
+    if(l.location) meta.push('📍 '+esc(l.location));
+    if(l.category) meta.push('🏷 '+esc(l.category));
+    if(l.price) meta.push('💰 '+esc(l.price));
+    if(l.ageRestrictions) meta.push('👤 '+esc(l.ageRestrictions));
+    const contact=[];
+    if(l.contactName) contact.push('👋 '+esc(l.contactName));
+    if(l.phone) contact.push('📞 '+esc(l.phone));
+    if(l.email) contact.push('✉️ '+esc(l.email));
+    if(l.website) contact.push('🌐 '+esc(l.website));
+    if(l.instagram) contact.push('📸 @'+esc(String(l.instagram).replace(/[^A-Za-z0-9._]/g,'')));
+    const status=live
+      ? '<span style="font-size:.68rem;font-weight:600;color:#1a7f37;background:#1a7f3718;padding:2px 8px;border-radius:999px;">● Live on site</span>'
+      : '<span style="font-size:.68rem;font-weight:600;color:var(--muted);background:#80808018;padding:2px 8px;border-radius:999px;">Past its date — hidden</span>';
+    const inListTag=inList?'<span style="font-size:.68rem;color:var(--orange);background:#ff6b0018;padding:2px 8px;border-radius:999px;">In permanent listings</span>':'';
+    return `
+    <div class="admin-listing-row" style="flex-direction:column;align-items:stretch;gap:6px;padding:12px 10px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:1.1rem;">${esc(l.emoji)||'🎟️'}</span>
+        <span class="alr-title" style="font-size:.95rem;font-weight:600;">${esc(l.title)}</span>
+        ${status} ${inListTag}
       </div>
-    </div>`).join('');
+      <div style="font-size:.8rem;color:var(--text);">🗓 ${sched}</div>
+      ${meta.length?`<div style="font-size:.8rem;color:var(--text-2);line-height:1.5;">${meta.join('<br>')}</div>`:''}
+      ${l.description?`<div style="font-size:.82rem;color:var(--text);line-height:1.45;white-space:pre-wrap;">${esc(l.description)}</div>`:''}
+      ${contact.length?`<div style="font-size:.75rem;color:var(--muted);line-height:1.5;">${contact.join(' · ')}</div>`:''}
+      <div class="alr-actions" style="gap:8px;flex-wrap:wrap;margin-top:4px;">
+        <button class="btn-edit" onclick="adminEditCommunity('${l.id}')">✏️ Edit</button>
+        ${inList?'':`<button class="btn-edit" onclick="promoteToListing('${l.id}')" title="Copy this event into your permanent catalog (data/listings.json). It already shows on the site until its date passes.">➕ Keep in listings</button>`}
+        <button class="btn-del" onclick="deleteCommunityEvent('${l.id}')">🗑 Remove</button>
+      </div>
+    </div>`;
+  };
+  // Live events first, then past ones.
+  const sorted=[...communityEvents].sort((a,b)=>(isUpcomingEvent(b)?1:0)-(isUpcomingEvent(a)?1:0));
+  el.innerHTML=sorted.map(row).join('');
+}
+
+// Load a submitted event into the admin editor. Saving routes the change back
+// to the communityEvents store (not the catalog) — see efHandleAdminSave.
+function adminEditCommunity(id){
+  const ev=communityEvents.find(x=>x.id===id);
+  if(!ev) return;
+  adminTab('add');
+  document.getElementById('add-form-title').textContent='Edit Submitted Event';
+  openEfForm('admin-form-slot','admin',{...ev});
+  editingCommunityId=id;
 }
 
 // Load edit requests from the admin-gated server function, then render.
@@ -1963,7 +2036,7 @@ async function promoteToListing(id){
   localStorage.setItem('kp_events',JSON.stringify(communityEvents));
   applyFilters();
   renderAdminCommunity();
-  showToast('Event approved and added to listings!');
+  showToast('Added to permanent listings!');
   try {
     const {id:eid, ...data} = promoted;
     await db.collection('listings').doc(newId).set(data);
