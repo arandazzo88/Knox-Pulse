@@ -11,7 +11,7 @@
   --accent-glow:0 0 20px rgba(255,130,0,0.25);
   --text:#FFFFFF;
   --text-2:#B0B0B0;
-  --muted:#606060;
+  --muted:#8A8A8A;
   --gold:#FFB800;
   --green:#00C853;
   --radius:8px;
@@ -36,7 +36,7 @@
     --accent-glow:0 0 20px rgba(212,106,0,0.18);
     --text:#111111;
     --text-2:#555555;
-    --muted:#888888;
+    --muted:#6B6B6B;
     --gold:#C98A00;
     --green:#009840;
     --shadow:0 1px 2px rgba(0,0,0,0.08),0 4px 16px rgba(0,0,0,0.06);
@@ -454,5 +454,37 @@ main { padding: 14px; }
   header,#search-bar,#filter-panel,#admin-fab,.modal-overlay,#toast{display:none!important;}
   .card{break-inside:avoid;box-shadow:none;border:1px solid #ccc;}
   body{background:#fff;color:#000;}
+}
+
+/* =========================================================
+   ACCESSIBILITY & UX REFINEMENTS
+   ========================================================= */
+/* Visible keyboard focus for all interactive elements.
+   Mouse users are unaffected (:focus-visible only targets keyboard focus). */
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible,
+.tog:focus-visible, .card:focus-visible,
+[tabindex]:focus-visible, [role="button"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.card:focus-visible { border-color: var(--border-hover); box-shadow: 0 4px 20px rgba(0,0,0,.3); }
+
+/* Lock background scrolling while a modal is open (prevents scroll-through on mobile) */
+body.kp-modal-open { overflow: hidden; }
+
+/* Respect the user's reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Use dynamic viewport height so the map fills correctly under mobile toolbars */
+@supports (height: 100dvh) {
+  #map-container { height: calc(100dvh - 160px); }
 }
 

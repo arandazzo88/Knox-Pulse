@@ -824,7 +824,7 @@ function buildCard(l){
   const price=priceDisplay(l);
   const venueDisplay=l.venueName||(!/^\d/.test((l.location||'').split(',')[0].trim())?(l.location||'').split(',')[0].trim():'');
   const happeningToday=isHappeningOnDate(l,todayStr());
-  return `<div class="card" onclick="openDetail('${l.id}')">
+  return `<div class="card" role="button" tabindex="0" aria-label="${esc(l.title)} — ${esc(l.category)}. View details." onclick="openDetail('${l.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail('${l.id}');}">
     ${imgHtml}
     <div class="card-body">
       <div class="card-chips">
@@ -2336,6 +2336,65 @@ async function loadVenues(){
   try{applyFilters();}catch(e){console.error('applyFilters init error:',e);}
   try{injectListingsJsonLd();}catch(e){}
   initFromFirestore();
+})();
+
+// ============================================================
+// A11Y & UX: modal keyboard handling, focus management, scroll lock
+// Escape to close, Tab focus-trap, focus restore, body scroll lock.
+// Reuses each modal's own close button so existing cleanup logic runs.
+// ============================================================
+(function(){
+  var OVERLAYS=['detail-modal','org-modal','thankyou-modal','admin-modal','edit-modal'];
+  var lastFocus=null;
+
+  function topOpenOverlay(){
+    for(var i=OVERLAYS.length-1;i>=0;i--){
+      var el=document.getElementById(OVERLAYS[i]);
+      if(el&&el.classList.contains('open')) return el;
+    }
+    return null;
+  }
+  function anyOpen(){ return !!topOpenOverlay(); }
+  function focusables(root){
+    var sel='a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+    return Array.prototype.filter.call(root.querySelectorAll(sel),function(el){
+      return el.offsetParent!==null || el===document.activeElement;
+    });
+  }
+
+  document.addEventListener('keydown',function(e){
+    var ov=topOpenOverlay();
+    if(!ov) return;
+    if(e.key==='Escape'){
+      var btn=ov.querySelector('.modal-close');
+      if(btn){ e.preventDefault(); btn.click(); }
+      return;
+    }
+    if(e.key==='Tab'){
+      var f=focusables(ov);
+      if(!f.length) return;
+      var first=f[0], last=f[f.length-1];
+      if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+    }
+  });
+
+  OVERLAYS.forEach(function(id){
+    var el=document.getElementById(id);
+    if(!el) return;
+    new MutationObserver(function(){
+      var open=el.classList.contains('open');
+      if(open){
+        lastFocus=document.activeElement;
+        document.body.classList.add('kp-modal-open');
+        var target=el.querySelector('.modal-close')||(focusables(el)[0]);
+        if(target) setTimeout(function(){ try{ target.focus({preventScroll:true}); }catch(err){ try{target.focus();}catch(e2){} } },0);
+      } else {
+        if(!anyOpen()) document.body.classList.remove('kp-modal-open');
+        if(lastFocus && typeof lastFocus.focus==='function'){ try{ lastFocus.focus({preventScroll:true}); }catch(err){} lastFocus=null; }
+      }
+    }).observe(el,{attributes:true,attributeFilter:['class']});
+  });
 })();
 
 // Hard fallback: if grid is still empty after 500ms, render first 16 directly
