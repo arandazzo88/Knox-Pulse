@@ -1811,28 +1811,28 @@ KNOXVILLE_AREA_CITIES = {
     "kingston", "halls", "hardin valley", "gatlinburg",
 }
 
+# Incorporated cities queried against the Ticketmaster Discovery API (one query
+# each, proven city+stateCode pattern). Knoxville first; the rest are the
+# outlying Knox-area towns so their ticketed events are pulled in too. Every
+# city here must also appear in KNOXVILLE_AREA_CITIES (the venue-city gate).
+TICKETMASTER_CITIES = [
+    "Knoxville", "Maryville", "Alcoa", "Oak Ridge", "Sevierville",
+    "Pigeon Forge", "Gatlinburg", "Lenoir City", "Clinton", "Kodak", "Kingston",
+]
+
 
 def crawl_ticketmaster_thompson_boling(state):
     source = "ticketmaster.com/knoxville"
     print(f"\n── {source} ──")
     # Ticketmaster Discovery API — query by city/state, NOT a hardcoded venueId.
     # A venueId can collide across markets; city+stateCode keeps results local.
+    # One query per city in TICKETMASTER_CITIES (Knoxville + the outlying towns),
+    # so regional ticketed events are covered, not just Knoxville's.
     # Lookahead window: now → now+LOOKAHEAD_DAYS (≥60) so further-out shows come
-    # in, not just the next few weeks. size bumped to 100 for the wider window.
+    # in, not just the next few weeks. size=100 per city.
     _now = datetime.datetime.utcnow()
     _start = _now.strftime("%Y-%m-%dT%H:%M:%SZ")
     _end = (_now + datetime.timedelta(days=LOOKAHEAD_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    url = (
-        "https://app.ticketmaster.com/discovery/v2/events.json"
-        "?apikey=TICKETMASTER_API_KEY"
-        "&city=Knoxville"
-        "&stateCode=TN"
-        "&countryCode=US"
-        "&size=100"
-        "&sort=date,asc"
-        f"&startDateTime={_start}"
-        f"&endDateTime={_end}"
-    )
     saved = 0
     seen_hashes = state.get(source, {}).get("hashes", [])
 
@@ -1841,13 +1841,35 @@ def crawl_ticketmaster_thompson_boling(state):
         print("  TICKETMASTER_API_KEY not set — skipping")
         return 0
 
-    actual_url = url.replace("TICKETMASTER_API_KEY", api_key)
+    # Query each Knoxville-area city with the proven city+stateCode pattern so
+    # events in the outlying towns (Maryville, Oak Ridge, Lenoir City,
+    # Sevierville, Pigeon Forge, Gatlinburg) come in alongside Knoxville's.
+    # Results are pooled; seen_hashes + save_event() dedup any overlap, and the
+    # KNOXVILLE_AREA_CITIES venue-city gate below still rejects anything that
+    # isn't genuinely local.
+    events = []
+    for _city in TICKETMASTER_CITIES:
+        url = (
+            "https://app.ticketmaster.com/discovery/v2/events.json"
+            f"?apikey={api_key}"
+            f"&city={urllib.parse.quote(_city)}"
+            "&stateCode=TN"
+            "&countryCode=US"
+            "&size=100"
+            "&sort=date,asc"
+            f"&startDateTime={_start}"
+            f"&endDateTime={_end}"
+        )
+        try:
+            resp = requests.get(url, timeout=20)
+            resp.raise_for_status()
+            _evs = resp.json().get("_embedded", {}).get("events", [])
+            print(f"  {_city}: found {len(_evs)} events")
+            events.extend(_evs)
+        except Exception as e:
+            print(f"  API error ({_city}): {e}")
+
     try:
-        resp = requests.get(actual_url, timeout=20)
-        resp.raise_for_status()
-        data = resp.json()
-        events = data.get("_embedded", {}).get("events", [])
-        print(f"  found {len(events)} events")
         for ev in events:
             try:
                 title = ev.get("name", "")
