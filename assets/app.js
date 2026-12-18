@@ -1471,10 +1471,13 @@ async function notifyOwnerOfSubmission(event){
     'Submitter contact:\n'+
     'Name: '+(event.contactName||'—')+'\n'+
     'Phone: '+(event.phone||'—')+'\n'+
-    'Email: '+(event.email||'—');
+    'Email: '+(event.email||'—')+'\n\n'+
+    'Manage listings in the admin panel: '+ADMIN_URL;
   try{
     await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
       to_email:   OWNER_EMAIL,
+      // Reply goes straight to the submitter (falls back to owner inbox).
+      reply_to:   event.email || OWNER_EMAIL,
       subject:    '🎟️ Event submission: '+title,
       message:    ownerMessage,
       // legacy variables (template renders these until switched to pass-through)
@@ -1496,6 +1499,7 @@ async function notifyOwnerOfSubmission(event){
     try{
       await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
         to_email:   subEmail,
+        reply_to:   OWNER_EMAIL,
         subject:    'Thanks — your event is on Knox Pulse',
         message:    subMessage,
         listing_title:     title,
@@ -1903,6 +1907,7 @@ async function resolveEditDecision(docId, action){
       }
       await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
         to_email:   email,
+        reply_to:   OWNER_EMAIL,
         subject:    subject,
         message:    message,
         listing_title:     title,
@@ -2117,6 +2122,9 @@ const EMAILJS_TEMPLATE = 'template_wqtnx38';
 // Where owner-facing notifications are sent. The template must be set to
 // pass-through (To Email = {{to_email}}) for the dynamic recipient to apply.
 const OWNER_EMAIL = 'support@theknoxpulse.com';
+// Admin panel link, appended to OWNER notification emails only (never submitter
+// confirmations) so the ?admin link isn't exposed to the public.
+const ADMIN_URL = 'https://www.theknoxpulse.com/?admin';
 
 // Read + validate a required contact block (name / phone / email) from three
 // field ids. Returns {name,phone,email} (trimmed) or null after a clear toast.
@@ -2234,10 +2242,13 @@ async function notifyEditRequestEmails(listing, editType, details, contact){
     'Submitter contact:\n'+
     'Name: '+contact.name+'\n'+
     'Phone: '+contact.phone+'\n'+
-    'Email: '+contact.email;
+    'Email: '+contact.email+'\n\n'+
+    'Review and approve in the admin panel: '+ADMIN_URL;
   try{
     await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
       to_email:   OWNER_EMAIL,
+      // Reply goes straight to the submitter (falls back to owner inbox).
+      reply_to:   contact.email || OWNER_EMAIL,
       subject:    '✏️ Edit request (needs approval): '+title,
       message:    ownerMessage,
       listing_title:     title,
@@ -2256,6 +2267,7 @@ async function notifyEditRequestEmails(listing, editType, details, contact){
   try{
     await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
       to_email:   contact.email,
+      reply_to:   OWNER_EMAIL,
       subject:    'We got your edit request',
       message:    subMessage,
       listing_title:     title,
