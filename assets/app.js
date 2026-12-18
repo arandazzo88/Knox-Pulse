@@ -1147,7 +1147,7 @@ function closeOrgModal() {
 }
 
 function resetEfForm() {
-  ['ef-edit-id','ef-name','ef-emoji','ef-desc','ef-price','ef-phone','ef-website','ef-email',
+  ['ef-edit-id','ef-name','ef-contact-name','ef-emoji','ef-desc','ef-price','ef-phone','ef-website','ef-email',
    'ef-ig','ef-lat','ef-lng','ef-date','ef-enddate','ef-season-start','ef-season-end',
    'ef-lat-display','ef-lng-display','ef-dist','ef-venuename','ef-loc'].forEach(id=>{
     const el=document.getElementById(id); if(el) el.value='';
@@ -1310,6 +1310,10 @@ async function efHandlePublicSubmit(){
   if(!data.title){showToast('Event name is required.');return;}
   if(!data.location){showToast('Location is required.');return;}
   if(data.eventType==='one-time'&&!data.eventDate){showToast('Please select a start date.');return;}
+  // Required contact block: name + phone + email (validated, trimmed).
+  const contact=kpReadContact('ef-contact-name','ef-phone','ef-email');
+  if(!contact) return;
+  data.contactName=contact.name; data.phone=contact.phone; data.email=contact.email;
   const id='org_'+Date.now();
   const event={
     ...data,id,emoji:data.emoji||'🎟️',
@@ -1351,7 +1355,7 @@ async function efHandlePublicSubmit(){
       // Reuses the exact EmailJS integration the Edit-Request flow uses (same
       // service/template/public key → same owner inbox). Wrapped in its own
       // try/catch so a mail failure never blocks or breaks submission.
-      try{ await notifyOwnerOfSubmission(event); }
+      try{ await notifyOwnerOfSubmission({...event,id}); }
       catch(mailErr){ console.warn('Submission email notification failed:',mailErr); }
     }
   }catch(e){console.warn('Event not saved to Firestore:',e);}
@@ -1433,28 +1437,74 @@ function thankYouCopyBadge(){
   }
 }
 
-// Email the owner about a new public event submission. Mirrors
-// submitEditRequest's EmailJS call and maps the event into the existing
-// edit-request template's variables so it lands in the same inbox.
+// Email about a new public event submission. Sends TWO distinct emails — one to
+// the owner (full details, "auto-published"), one confirmation to the submitter
+// (with their live event-page link). Both pass the new pass-through variables
+// (to_email/subject/message) AND the legacy variables so the current template
+// keeps rendering until the owner switches it to pass-through. Each emailjs.send
+// is in its own try/catch so a mail failure never blocks or breaks submission.
 async function notifyOwnerOfSubmission(event){
   if(typeof emailjs==='undefined'||!emailjs.send) return;
+  const title=event.title||'(untitled event)';
   const dateLine=event.eventType==='one-time'
-    ? ((event.eventDate||'(no date)')+(event.eventEndDate?(' – '+event.eventEndDate):'')+(event.startTime?(' at '+event.startTime):''))
+    ? ((event.eventDate||'(no date)')+(event.eventEndDate?(' – '+event.eventEndDate):'')+(event.startTime?(' at '+event.startTime):'')+(event.endTime?(' – '+event.endTime):''))
     : (event.eventType==='venue'?'Open regularly (venue)':'Recurring'+(event.startTime?(' at '+event.startTime):''));
-  const contact=[event.email,event.phone,event.instagram,event.website].filter(Boolean).join(' · ')||'Not provided';
   const details=[
-    'Date: '+dateLine,
+    'Title: '+title,
+    'Date/Time: '+dateLine,
     'Venue: '+(event.venueName||'—'),
-    'Location: '+(event.location||'—'),
+    'Address: '+(event.location||'—'),
     'Category: '+(event.category||'—'),
+    'Price: '+(event.price||event.costScale||'—'),
+    'Indoor/Outdoor: '+(event.indoorOutdoor||'—'),
+    'Age: '+(event.ageRestrictions||'—'),
     'Description: '+(event.description||'—'),
+    'Website: '+(event.website||'—'),
+    'Instagram: '+(event.instagram||'—'),
   ].join('\n');
-  await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
-    listing_title:    event.title||'(untitled event)',
-    edit_type:        '🎟️ New Event Submission',
-    proposed_changes: details,
-    submitter_contact: contact,
-  });
+  const contactLegacy=[event.email,event.phone,event.contactName,event.instagram,event.website].filter(Boolean).join(' · ')||'Not provided';
+
+  // ── OWNER email ──────────────────────────────────────────────────────────
+  const ownerMessage=
+    'EVENT SUBMISSION — auto-published (no approval needed)\n\n'+
+    details+'\n\n'+
+    'Submitter contact:\n'+
+    'Name: '+(event.contactName||'—')+'\n'+
+    'Phone: '+(event.phone||'—')+'\n'+
+    'Email: '+(event.email||'—');
+  try{
+    await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
+      to_email:   OWNER_EMAIL,
+      subject:    '🎟️ Event submission: '+title,
+      message:    ownerMessage,
+      // legacy variables (template renders these until switched to pass-through)
+      listing_title:     title,
+      edit_type:         '🎟️ New Event Submission',
+      proposed_changes:  details,
+      submitter_contact: contactLegacy,
+    });
+  }catch(err){ console.warn('Owner submission email failed:',err); }
+
+  // ── SUBMITTER confirmation email ─────────────────────────────────────────
+  const subEmail=String(event.email||'').trim();
+  if(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(subEmail)){
+    const url='https://www.theknoxpulse.com'+eventPath(event);   // /events/<slug>
+    const subMessage=
+      'Thanks for submitting "'+title+'" to Knox Pulse!\n\n'+
+      "Good news — it's live now. View your event page:\n"+url+'\n\n'+
+      'Need to change something? Open your event page and tap "Suggest an Edit" and we\'ll review it.';
+    try{
+      await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
+        to_email:   subEmail,
+        subject:    'Thanks — your event is on Knox Pulse',
+        message:    subMessage,
+        listing_title:     title,
+        edit_type:         'Submission confirmation',
+        proposed_changes:  subMessage,
+        submitter_contact: subEmail,
+      });
+    }catch(err){ console.warn('Submitter confirmation email failed:',err); }
+  }
 }
 
 // ============================================================
@@ -1791,31 +1841,77 @@ function renderAdminEdits(){
       </div>
       <div style="font-size:.75rem;color:var(--orange);">${labelMap[r.editType]||r.editType}</div>
       <div style="font-size:.82rem;color:var(--text);line-height:1.4;white-space:pre-wrap;">${esc(r.proposedChanges)}</div>
-      <div style="font-size:.75rem;color:var(--muted);">From: ${esc(r.submitterContact||'Anonymous')}</div>
+      <div style="font-size:.75rem;color:var(--muted);">From: ${esc(r.submitterName||r.submitterContact||'Anonymous')}${r.submitterPhone?(' · '+esc(r.submitterPhone)):''}${r.submitterEmail?(' · '+esc(r.submitterEmail)):''}</div>
       <div class="alr-actions" style="gap:8px;">
-        ${r.docId?`<button class="btn-edit" onclick="resolveEditRequest('${r.docId}')">✓ Mark Resolved</button>
-        <button class="btn-del" onclick="dismissEditRequest('${r.docId}')">✕ Dismiss</button>`
+        ${r.docId?`<button class="btn-edit" onclick="approveEditRequest('${r.docId}')">✓ Approve</button>
+        <button class="btn-del" onclick="declineEditRequest('${r.docId}')">✕ Decline</button>`
         :'<span style="font-size:.75rem;color:var(--muted);">Sync required to resolve</span>'}
       </div>
     </div>`).join('');
 }
 
-async function resolveEditRequest(docId){
-  editRequests=editRequests.map(r=>r.docId===docId?{...r,status:'resolved'}:r);
-  localStorage.setItem('kp_edits',JSON.stringify(editRequests));
-  renderAdminEdits();
-  showToast('Marked resolved — remember to update the listing.');
-  try { if(db) await db.collection('editRequests').doc(docId).update({status:'resolved'}); }
-  catch(e){ console.warn('Firestore update failed:',e); }
-}
+function approveEditRequest(docId){ return resolveEditDecision(docId,'approve'); }
+function declineEditRequest(docId){ return resolveEditDecision(docId,'decline'); }
 
-async function dismissEditRequest(docId){
-  editRequests=editRequests.map(r=>r.docId===docId?{...r,status:'dismissed'}:r);
+// Approve/decline an edit request. POSTs to the admin-gated server function
+// (which marks the doc's `status` via the service account), then client-side
+// emails the submitter the outcome. The owner still makes the actual listing
+// change manually — approving just records it + notifies. 401/503/errors are
+// handled with a toast and never crash the tab.
+async function resolveEditDecision(docId, action){
+  const row=editRequests.find(r=>r.docId===docId)||{};
+  try{
+    const resp=await fetch('/api/admin-edits',{
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ id:docId, action }),
+    });
+    if(resp.status===401){ showToast('Session expired — please log in again.'); return; }
+    if(resp.status===503){ showToast('Edit-requests backend not configured (FIREBASE_SERVICE_ACCOUNT).'); return; }
+    if(!resp.ok){ showToast('Couldn’t update (error '+resp.status+').'); return; }
+  }catch(e){
+    console.warn('Edit decision POST failed:',e);
+    showToast('Couldn’t reach the edit-requests service.');
+    return;
+  }
+
+  const newStatus=action==='approve'?'approved':'declined';
+  editRequests=editRequests.map(r=>r.docId===docId?{...r,status:newStatus}:r);
   localStorage.setItem('kp_edits',JSON.stringify(editRequests));
   renderAdminEdits();
-  showToast('Edit request dismissed.');
-  try { if(db) await db.collection('editRequests').doc(docId).update({status:'dismissed'}); }
-  catch(e){ console.warn('Firestore update failed:',e); }
+  showToast(action==='approve'
+    ? 'Approved — submitter notified. Remember to update the listing.'
+    : 'Declined — submitter notified.');
+
+  // Outcome email to the submitter (best-effort; never throws).
+  try{
+    const email=String(row.submitterEmail||'').trim();
+    if(email && typeof emailjs!=='undefined' && emailjs.send){
+      const title=row.listingTitle||'your event';
+      let subject, message;
+      if(action==='approve'){
+        const url='https://www.theknoxpulse.com'+eventPath({id:row.listingId,title:row.listingTitle});
+        subject='Your Knox Pulse edit request was approved';
+        message='Thanks for helping keep Knox Pulse accurate!\n\n'+
+          'Your edit request for "'+title+'" was approved — we\'re updating the listing.\n\n'+
+          'Event page: '+url;
+      }else{
+        subject='Your Knox Pulse edit request was declined';
+        message='Thanks for your edit request for "'+title+'".\n\n'+
+          "After review we weren't able to apply this change. If you have more detail, just reply and let us know.";
+      }
+      await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
+        to_email:   email,
+        subject:    subject,
+        message:    message,
+        listing_title:     title,
+        edit_type:         row.editType||'',
+        proposed_changes:  message,
+        submitter_contact: email,
+      });
+    }
+  }catch(e){ console.warn('Outcome email failed:',e); }
 }
 
 function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -2031,13 +2127,30 @@ try { emailjs.init({ publicKey: 'xhG38R6s4qVF0v9Uy' }); } catch(e) { console.war
 
 const EMAILJS_SERVICE  = 'service_71t2pqk';
 const EMAILJS_TEMPLATE = 'template_wqtnx38';
+// Where owner-facing notifications are sent. The template must be set to
+// pass-through (To Email = {{to_email}}) for the dynamic recipient to apply.
+const OWNER_EMAIL = 'support@theknoxpulse.com';
+
+// Read + validate a required contact block (name / phone / email) from three
+// field ids. Returns {name,phone,email} (trimmed) or null after a clear toast.
+// Phone must contain at least one digit; email must match a basic regex.
+function kpReadContact(nameId, phoneId, emailId){
+  const g = id => String((document.getElementById(id)||{}).value||'').trim();
+  const name  = g(nameId);
+  const phone = g(phoneId);
+  const email = g(emailId);
+  if(!name){ showToast('Please enter your name.'); return null; }
+  if(!/\d/.test(phone)){ showToast('Please enter a valid phone number.'); return null; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ showToast('Please enter a valid email address.'); return null; }
+  return { name, phone, email };
+}
 
 function openEditModal(){
   if(!currentListing) return;
   document.getElementById('edit-modal-listing').textContent = 'Listing: ' + currentListing.title;
   document.getElementById('edit-type').value = '';
   document.getElementById('edit-details').value = '';
-  document.getElementById('edit-contact').value = '';
+  ['edit-name','edit-phone','edit-email'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   document.getElementById('edit-modal').classList.add('open');
 }
 function closeEditModal(){
@@ -2064,42 +2177,106 @@ async function submitEditRequest(){
   if(!currentListing) return;
   const editType = document.getElementById('edit-type').value;
   const details  = document.getElementById('edit-details').value.trim();
-  const contact  = document.getElementById('edit-contact').value.trim();
 
   if(!editType){ showToast('Please select what needs to change.'); return; }
   if(!details) { showToast('Please describe the correct information.'); return; }
 
+  // Required contact block: name + phone + email (validated, trimmed).
+  const contact=kpReadContact('edit-name','edit-phone','edit-email');
+  if(!contact) return;
+
+  const listing=currentListing;
   const request = {
-    listingId:   currentListing.id,
-    listingTitle: currentListing.title,
+    listingId:   listing.id,
+    listingTitle: listing.title,
     editType,
     proposedChanges: details,
-    submitterContact: contact || 'Anonymous',
+    submitterContact: contact.name+' / '+contact.phone+' / '+contact.email,
+    submitterName:  contact.name,
+    submitterPhone: contact.phone,
+    submitterEmail: contact.email,
     status: 'pending',
     submittedAt: firebase.firestore.FieldValue.serverTimestamp(),
   };
 
   try {
-    // Save to Firestore
+    // Save to the review queue (Firestore). Goes to `editRequests` → stays
+    // pending until the owner approves/declines in the admin tab.
     await db.collection('editRequests').add(request);
-
-    // If they left an email as their contact, add them to the weekly Kit list.
-    kpAddSubmitterToList(contact, 'edit-request');
-
-    // Send email via EmailJS
-    await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
-      listing_title:    currentListing.title,
-      edit_type:        editType,
-      proposed_changes: details,
-      submitter_contact: contact || 'Anonymous',
-    });
-
     closeEditModal();
     showToast('Edit request sent — thanks! We review all suggestions.');
   } catch(e) {
     console.error('Edit request failed:', e);
     showToast('Sent locally — email notification may have failed.');
   }
+
+  // Add the (now-required) submitter email to the weekly Kit list.
+  kpAddSubmitterToList(contact.email, 'edit-request');
+
+  // Fire the owner + submitter emails (each wrapped so neither blocks).
+  try{ await notifyEditRequestEmails(listing, editType, details, contact); }
+  catch(mailErr){ console.warn('Edit-request email notification failed:',mailErr); }
+}
+
+// Send the two edit-request emails: owner (ORIGINAL vs PROPOSED, needs approval)
+// and submitter confirmation (under review). Both pass the new pass-through
+// variables (to_email/subject/message) plus the legacy ones. Each emailjs.send
+// is in its own try/catch so a mail failure never blocks or breaks the request.
+async function notifyEditRequestEmails(listing, editType, details, contact){
+  if(typeof emailjs==='undefined'||!emailjs.send) return;
+  const l=listing||{};
+  const title=l.title||'(listing)';
+  const dt=[l.eventDate, l.startTime&&('at '+l.startTime), l.endTime&&('– '+l.endTime)].filter(Boolean).join(' ')||'—';
+  const originalBlock=[
+    'Title: '+(l.title||'—'),
+    'Date/Time: '+dt,
+    'Venue: '+(l.venueName||'—'),
+    'Location: '+(l.location||'—'),
+    'Price: '+(l.price||l.costScale||'—'),
+    'Category: '+(l.category||'—'),
+    'Description: '+(l.description||'—'),
+  ].join('\n');
+  const proposedBlock='Type of change: '+editType+'\nDetails: '+details;
+  const contactLegacy=contact.name+' / '+contact.phone+' / '+contact.email;
+
+  // ── OWNER email ──────────────────────────────────────────────────────────
+  const ownerMessage=
+    'EDIT REQUEST — needs your approval\n\n'+
+    'ORIGINAL (current listing):\n'+originalBlock+'\n\n'+
+    'PROPOSED CHANGE:\n'+proposedBlock+'\n\n'+
+    'Submitter contact:\n'+
+    'Name: '+contact.name+'\n'+
+    'Phone: '+contact.phone+'\n'+
+    'Email: '+contact.email;
+  try{
+    await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
+      to_email:   OWNER_EMAIL,
+      subject:    '✏️ Edit request (needs approval): '+title,
+      message:    ownerMessage,
+      listing_title:     title,
+      edit_type:         editType,
+      proposed_changes:  details,
+      submitter_contact: contactLegacy,
+    });
+  }catch(err){ console.warn('Owner edit-request email failed:',err); }
+
+  // ── SUBMITTER confirmation email ─────────────────────────────────────────
+  const url='https://www.theknoxpulse.com'+eventPath(l);   // /events/<slug>
+  const subMessage=
+    'Thanks — we got your edit request for "'+title+'".\n\n'+
+    "It's under review. If approved, we'll update the listing.\n\n"+
+    'Event page: '+url;
+  try{
+    await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
+      to_email:   contact.email,
+      subject:    'We got your edit request',
+      message:    subMessage,
+      listing_title:     title,
+      edit_type:         editType,
+      proposed_changes:  subMessage,
+      submitter_contact: contact.email,
+    });
+  }catch(err){ console.warn('Submitter edit-request email failed:',err); }
 }
 
 // On load: check ?event= param to auto-open a shared listing

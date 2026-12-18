@@ -25,35 +25,41 @@ import { verifyJwt, getSessionToken, json } from '../_shared/auth.js';
 const TOKEN_SCOPE = 'https://www.googleapis.com/auth/datastore';
 const DEFAULT_PROJECT = 'knox-pulse';
 
-export async function onRequestGet(context) {
-  const { request, env } = context;
-
-  // ── Admin auth (exactly like admin-verify.js) ────────────────────────────
-  if (!env.JWT_SECRET) return json({ error: 'Not configured.' }, 503);
+// Shared guard for GET and POST: admin JWT auth, then service-account parse.
+// Returns { sa } on success, or { response } carrying the exact error to return
+// (401 no/invalid cookie, 503 missing/bad service account) — mirrored across
+// both verbs so the admin UI gets the same clean fallbacks.
+async function requireAdminAndServiceAccount(request, env) {
+  if (!env.JWT_SECRET) return { response: json({ error: 'Not configured.' }, 503) };
 
   const token = getSessionToken(request);
-  if (!token) return json({ error: 'No session.' }, 401);
+  if (!token) return { response: json({ error: 'No session.' }, 401) };
 
   const payload = await verifyJwt(token, env.JWT_SECRET);
-  if (!payload) return json({ error: 'Session expired or invalid.' }, 401);
+  if (!payload) return { response: json({ error: 'Session expired or invalid.' }, 401) };
 
-  // ── Service-account requirement ──────────────────────────────────────────
   if (!env.FIREBASE_SERVICE_ACCOUNT) {
-    return json(
-      { error: 'edit-requests backend not configured', configured: false },
-      503,
-    );
+    return { response: json({ error: 'edit-requests backend not configured', configured: false }, 503) };
   }
 
   let sa;
   try {
     sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
   } catch {
-    return json({ error: 'edit-requests backend misconfigured (bad service account JSON).', configured: false }, 503);
+    return { response: json({ error: 'edit-requests backend misconfigured (bad service account JSON).', configured: false }, 503) };
   }
   if (!sa.client_email || !sa.private_key) {
-    return json({ error: 'edit-requests backend misconfigured (service account missing fields).', configured: false }, 503);
+    return { response: json({ error: 'edit-requests backend misconfigured (service account missing fields).', configured: false }, 503) };
   }
+  return { sa };
+}
+
+export async function onRequestGet(context) {
+  const { request, env } = context;
+
+  const guard = await requireAdminAndServiceAccount(request, env);
+  if (guard.response) return guard.response;
+  const sa = guard.sa;
 
   // ── Elevated read via Firestore REST ─────────────────────────────────────
   try {
@@ -82,6 +88,58 @@ export async function onRequestGet(context) {
     return json({ ok: true, editRequests: rows });
   } catch (e) {
     return json({ error: 'Edit-requests fetch error.', detail: String((e && e.message) || e) }, 502);
+  }
+}
+
+/**
+ * POST /api/admin-edits — mark an editRequests doc approved/declined.
+ * Body: { id: <docId>, action: "approve"|"decline" }. Admin-JWT-gated and
+ * service-account-required, exactly like the GET (same 401/503 fallbacks).
+ * Writes status via a Firestore REST PATCH with updateMask.fieldPaths=status,
+ * so only that one field changes.
+ */
+export async function onRequestPost(context) {
+  const { request, env } = context;
+
+  const guard = await requireAdminAndServiceAccount(request, env);
+  if (guard.response) return guard.response;
+  const sa = guard.sa;
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: 'Bad JSON body.' }, 400);
+  }
+
+  const id = String((body && body.id) || '').trim();
+  const action = String((body && body.action) || '').trim();
+  if (!id || !/^[A-Za-z0-9_-]+$/.test(id)) {
+    return json({ error: 'Missing or invalid id.' }, 400);
+  }
+  const statusMap = { approve: 'approved', decline: 'declined' };
+  const newStatus = statusMap[action];
+  if (!newStatus) {
+    return json({ error: 'Invalid action (expected approve|decline).' }, 400);
+  }
+
+  try {
+    const accessToken = await mintAccessToken(sa, TOKEN_SCOPE);
+    const project = sa.project_id || DEFAULT_PROJECT;
+    const url = `https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/editRequests/${encodeURIComponent(id)}?updateMask.fieldPaths=status`;
+
+    const resp = await fetch(url, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: { status: { stringValue: newStatus } } }),
+    });
+    if (!resp.ok) {
+      const detail = await resp.text().catch(() => '');
+      return json({ error: 'Firestore update failed.', status: resp.status, detail: detail.slice(0, 500) }, 502);
+    }
+    return json({ ok: true, id, status: newStatus });
+  } catch (e) {
+    return json({ error: 'Edit-request update error.', detail: String((e && e.message) || e) }, 502);
   }
 }
 

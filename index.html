@@ -644,11 +644,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <label style="display:flex;align-items:center;gap:8px;margin-top:8px;text-transform:none;letter-spacing:0;font-size:.85rem;color:var(--text-2);">
     <input type="checkbox" id="ef-stroller" style="width:16px;height:16px;accent-color:var(--accent);"/> 🍼 Stroller accessible
   </label>
-  <label>Phone (optional)</label>
+  <label>Your name *</label>
+  <input type="text" id="ef-contact-name" placeholder="e.g. Jane Doe"/>
+  <label>Phone *</label>
   <input type="tel" id="ef-phone" placeholder="e.g. (865) 555-0123"/>
   <label>Website (optional)</label>
   <input type="url" id="ef-website" placeholder="e.g. https://example.com"/>
-  <label>Email (optional)</label>
+  <label>Email *</label>
   <input type="email" id="ef-email" placeholder="e.g. info@example.com"/>
   <p style="font-size:.72rem;color:var(--muted);margin:-4px 0 10px;">Add an email and we'll also send you our free weekly Knoxville events roundup — unsubscribe anytime.</p>
   <label>Instagram (optional)</label>
@@ -879,9 +881,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </select>
         <label>Describe the correct information *</label>
         <textarea id="edit-details" placeholder="e.g. The address is now 123 Main St, not 456 Oak Ave…"></textarea>
-        <label>Your contact (optional — in case we need to follow up)</label>
-        <input type="text" id="edit-contact" placeholder="Email or Instagram"/>
-        <p style="font-size:.72rem;color:var(--muted);margin:4px 0 0;">Leave an email and we'll add you to our weekly Knoxville events email — unsubscribe anytime.</p>
+        <label>Your name *</label>
+        <input type="text" id="edit-name" placeholder="e.g. Jane Doe"/>
+        <label>Phone *</label>
+        <input type="tel" id="edit-phone" placeholder="e.g. (865) 555-0123"/>
+        <label>Email *</label>
+        <input type="email" id="edit-email" placeholder="e.g. you@example.com"/>
+        <p style="font-size:.72rem;color:var(--muted);margin:4px 0 0;">We'll add your email to our weekly Knoxville events roundup — unsubscribe anytime.</p>
         <button class="edit-submit" onclick="submitEditRequest()">Send Edit Request</button>
       </div>
     </div>
