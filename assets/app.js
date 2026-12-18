@@ -2140,8 +2140,8 @@ function kpReadContact(nameId, phoneId, emailId){
   const phone = g(phoneId);
   const email = g(emailId);
   if(!name){ showToast('Please enter your name.'); return null; }
-  if(!/\d/.test(phone)){ showToast('Please enter a valid phone number.'); return null; }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ showToast('Please enter a valid email address.'); return null; }
+  // Phone is optional — accepted if given, never required.
   return { name, phone, email };
 }
 
