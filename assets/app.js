@@ -2005,28 +2005,15 @@ function exportData(){
   a.click();
 }
 
-// Show admin FAB if ?admin in URL
+// Open the admin panel directly if ?admin in URL. This is the link used in
+// owner notification emails: it should land on the panel (password gate /
+// auto-unlock), not just the main page. Admin is also reachable any time via
+// the "Admin" link in the footer.
 if(new URLSearchParams(window.location.search).has('admin')){
-  document.getElementById('admin-fab').style.display='flex';
-  document.getElementById('admin-fab').style.alignItems='center';
-  document.getElementById('admin-fab').style.justifyContent='center';
+  // The admin-modal markup is rendered after this script, so wait for the DOM.
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', openAdminModal);
+  else openAdminModal();
 }
-// Secret: click header title 5x to show admin FAB
-let headerClicks=0, headerTimer;
-document.querySelector('header h1').style.cursor='default';
-document.querySelector('header h1').addEventListener('click',()=>{
-  headerClicks++;
-  clearTimeout(headerTimer);
-  headerTimer=setTimeout(()=>headerClicks=0, 2000);
-  if(headerClicks>=5){
-    headerClicks=0;
-    const fab=document.getElementById('admin-fab');
-    fab.style.display='flex';
-    fab.style.alignItems='center';
-    fab.style.justifyContent='center';
-    showToast('Admin mode unlocked ⚙️');
-  }
-});
 
 
 // ============================================================
