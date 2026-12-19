@@ -48,10 +48,11 @@ export async function onRequestPost(context) {
 
     if (event.type === 'checkout.session.completed') {
       const md = obj.metadata || {};
-      const collection = md.collection || 'communityEvents';
+      const collection = md.collection || 'listings';
       const docId = md.docId;
       if (!docId) return json({ ok: true, ignored: 'no docId in metadata' });
       const fields = {
+        id: docId,
         featured: true,
         featuredPlan: md.plan || 'monthly',
         stripeCustomerId: obj.customer || null,
@@ -66,7 +67,7 @@ export async function onRequestPost(context) {
     if (event.type === 'customer.subscription.deleted'
         || (event.type === 'customer.subscription.updated' && !ACTIVE_SUB_STATUSES.has(obj.status))) {
       const md = obj.metadata || {};
-      const collection = md.collection || 'communityEvents';
+      const collection = md.collection || 'listings';
       let docId = md.docId;
       if (!docId && obj.id) {
         docId = await findDocIdByField(token, project, collection, 'stripeSubscriptionId', obj.id);

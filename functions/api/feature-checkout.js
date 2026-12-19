@@ -46,10 +46,10 @@ export async function onRequestPost(context) {
   let body;
   try { body = await request.json(); } catch { return json({ error: 'Bad JSON body.' }, 400); }
 
-  const eventId = String((body && body.eventId) || '').trim();
+  const listingId = String((body && (body.listingId || body.eventId)) || '').trim();
   const plan = String((body && body.plan) || 'monthly').trim();
-  if (!eventId || !/^[A-Za-z0-9_-]{1,200}$/.test(eventId)) {
-    return json({ error: 'Missing or invalid eventId.' }, 400);
+  if (!listingId || !/^[A-Za-z0-9_-]{1,200}$/.test(listingId)) {
+    return json({ error: 'Missing or invalid listingId.' }, 400);
   }
   if (plan !== 'monthly' && plan !== 'once') {
     return json({ error: 'Invalid plan (expected monthly|once).' }, 400);
@@ -70,14 +70,17 @@ export async function onRequestPost(context) {
   form.set('line_items[0][quantity]', '1');
   form.set('success_url', `${origin}/?featured=success`);
   form.set('cancel_url', `${origin}/?featured=cancel`);
-  form.set('client_reference_id', eventId);
-  form.set('metadata[collection]', 'communityEvents');
-  form.set('metadata[docId]', eventId);
+  // featured status is written to an overlay doc in the `listings` collection,
+  // keyed by the listing id — so catalog listings (deduped out of allListings)
+  // can be featured too.
+  form.set('client_reference_id', listingId);
+  form.set('metadata[collection]', 'listings');
+  form.set('metadata[docId]', listingId);
   form.set('metadata[plan]', plan);
   // Carry the doc id onto the subscription too, so the cancel webhook can find it.
   if (mode === 'subscription') {
-    form.set('subscription_data[metadata][collection]', 'communityEvents');
-    form.set('subscription_data[metadata][docId]', eventId);
+    form.set('subscription_data[metadata][collection]', 'listings');
+    form.set('subscription_data[metadata][docId]', listingId);
   }
 
   const resp = await fetch(STRIPE_API, {
