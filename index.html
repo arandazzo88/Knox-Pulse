@@ -560,6 +560,63 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </div>
 
+<!-- ADVERTISE MODAL — sponsorship / promotion pitch (contact-driven) -->
+<div class="modal-overlay" id="advertise-modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Advertise with Knox Pulse">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeAdvertiseModal()" aria-label="Close">✕</button>
+      <h2 style="margin-bottom:6px;">📣 Advertise with Knox Pulse</h2>
+      <p style="color:var(--text-2);font-size:.9rem;line-height:1.55;margin-bottom:20px;">
+        Reach thousands of Knoxvillians actively looking for something to do. We keep the site clean —
+        a few clearly-labeled placements, never a wall of ads. Here's how local businesses and event
+        organizers get in front of our audience:
+      </p>
+
+      <div class="ad-tiers">
+        <div class="ad-tier">
+          <div class="ad-tier-icon">✦</div>
+          <h3>Featured Event or Venue</h3>
+          <p>Your listing is pinned to the top of the homepage and search results with a gold
+             "Sponsored" badge, so it's the first thing visitors see.</p>
+          <ul>
+            <li>Top placement across the site</li>
+            <li>Gold highlight + Sponsored badge</li>
+            <li>Full detail page with your links, photos &amp; map</li>
+          </ul>
+        </div>
+        <div class="ad-tier">
+          <div class="ad-tier-icon">✉️</div>
+          <h3>Newsletter Sponsor</h3>
+          <p>A dedicated spot in our weekly email to Knoxville locals who opted in for what's
+             happening this week.</p>
+          <ul>
+            <li>Logo, blurb &amp; link in the weekly send</li>
+            <li>Goes straight to engaged subscribers</li>
+            <li>Weekly or monthly runs</li>
+          </ul>
+        </div>
+        <div class="ad-tier">
+          <div class="ad-tier-icon">★</div>
+          <h3>Homepage Spotlight</h3>
+          <p>A premium banner at the top of the site introducing your brand to every visitor —
+             "This week presented by…"</p>
+          <ul>
+            <li>Highest-visibility placement</li>
+            <li>Your branding, site-wide</li>
+            <li>Limited to one sponsor at a time</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="ad-cta">
+        <p>Interested? Tell us a little about your business and we'll send rates and availability.</p>
+        <a class="ad-cta-btn" id="advertise-cta-link" href="#" target="_blank" rel="noopener">✉️ Get advertising rates</a>
+        <p class="ad-cta-sub">Or email <a href="mailto:support@theknoxpulse.com">support@theknoxpulse.com</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- UNIFIED EVENT FORM — moves between #org-form-slot and #admin-form-slot via DOM move pattern -->
 <div id="ef-form" style="display:none;">
   <input type="hidden" id="ef-edit-id"/>
@@ -909,6 +966,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="footer-links">
       <a href="https://instagram.com/knoxpulse" target="_blank" rel="noopener">Follow us</a>
       <button onclick="openOrgModal()">Submit an Event</button>
+      <button onclick="openAdvertiseModal()">Advertise</button>
       <button onclick="openAdminModal()">Admin</button>
     </div>
     <p class="footer-copy">© 2026 Knox Pulse · Knoxville, TN · <a href="mailto:support@theknoxpulse.com" style="color:inherit;">support@theknoxpulse.com</a></p>
