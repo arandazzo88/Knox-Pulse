@@ -1845,6 +1845,18 @@ TRIBE_SOURCES = [
     ("pigeonforgechamber.com", "https://pigeonforgechamber.com", "Sevierville"),
 ]
 
+# Sites whose event DETAIL pages embed schema.org Event data as JSON-LD in the
+# server HTML (common on Simpleview-built CVB sites). crawl_jsonld_site() reads
+# the listing page, follows each event-detail link, and parses the Event
+# JSON-LD — standards-based, so one crawler covers them all. Add a town with a
+# tuple: (source_label, listing_url, detail_link_regex, default_area). Each was
+# confirmed live to serve server-rendered Event JSON-LD and to allow crawling
+# in robots.txt. Reconfirm before adding a new one.
+JSONLD_SOURCES = [
+    ("gatlinburg.com", "https://www.gatlinburg.com/events/all-events/",
+     r'/event/[^"\s]+?/\d+/?', "Gatlinburg"),
+]
+
 
 def crawl_ticketmaster_thompson_boling(state):
     source = "ticketmaster.com/knoxville"
@@ -2704,6 +2716,155 @@ def crawl_tribe_site(source, base_url, default_area, state):
     return saved
 
 
+# ── Generic schema.org JSON-LD Event crawler ────────────────────────────────────
+
+def _jsonld_events(html):
+    """Yield every schema.org Event object found in a page's JSON-LD blocks
+    (handles top-level objects, arrays, and @graph)."""
+    for m in re.finditer(
+        r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>',
+        html, re.S | re.I,
+    ):
+        try:
+            data = json.loads(m.group(1).strip())
+        except Exception:
+            continue
+        stack = data if isinstance(data, list) else [data]
+        while stack:
+            node = stack.pop()
+            if not isinstance(node, dict):
+                continue
+            if isinstance(node.get("@graph"), list):
+                stack.extend(node["@graph"])
+            t = node.get("@type")
+            types = t if isinstance(t, list) else [t]
+            if any(isinstance(x, str) and "Event" in x for x in types):
+                yield node
+
+
+def _jsonld_field(ev, key):
+    """Safe string getter for a possibly-nested JSON-LD field."""
+    v = ev.get(key)
+    return v if isinstance(v, str) else ""
+
+
+def crawl_jsonld_site(source, listing_url, link_re, default_area, state):
+    """Crawl a site that publishes server-rendered schema.org Event JSON-LD on
+    its event detail pages. Reads the listing, follows each detail link, parses
+    the Event JSON-LD. Robots-gated; _run()-wrapped by main(). Returns count."""
+    print(f"\n── {source} (schema.org JSON-LD) ──")
+    if not robots_allowed(listing_url):
+        return 0
+
+    saved = 0
+    seen_hashes = state.get(source, {}).get("hashes", [])
+    today = datetime.date.today().isoformat()
+
+    try:
+        resp = requests.get(listing_url, headers=HEADERS, timeout=25)
+        resp.raise_for_status()
+        listing_html = resp.text
+    except Exception as e:
+        print(f"  listing fetch error: {e}")
+        return 0
+
+    # Collect unique event-detail URLs from the listing.
+    detail_urls = []
+    seen_urls = set()
+    for m in re.finditer(r'href="([^"]*?' + link_re + r')"', listing_html):
+        href = urllib.parse.urljoin(listing_url, m.group(1))
+        if href not in seen_urls:
+            seen_urls.add(href)
+            detail_urls.append(href)
+    print(f"  found {len(detail_urls)} event links")
+
+    for url in detail_urls[:50]:  # safety cap
+        if not robots_allowed(url):
+            continue
+        try:
+            r = requests.get(url, headers=HEADERS, timeout=25)
+            r.raise_for_status()
+        except Exception as e:
+            print(f"    detail error {url[:60]}: {e}")
+            continue
+
+        ev = next(iter(_jsonld_events(r.text)), None)
+        if not ev:
+            continue
+        try:
+            title = _jsonld_field(ev, "name").strip()
+            if not title:
+                continue
+            start = _jsonld_field(ev, "startDate")
+            end = _jsonld_field(ev, "endDate")
+            date_str = start[:10]
+            time_str = start[11:16] if "T" in start else ""
+            # Skip events already finished (listing may include ongoing/past).
+            latest = (end[:10] or date_str)
+            if latest and latest < today:
+                continue
+
+            desc = _jsonld_field(ev, "description")
+            desc = re.sub(r"<[^>]+>", " ", desc)
+            desc = re.sub(r"\s+", " ", desc).strip()
+
+            venue_name, city, region = "", "", "TN"
+            loc = ev.get("location")
+            if isinstance(loc, list):
+                loc = loc[0] if loc else None
+            if isinstance(loc, dict):
+                venue_name = loc.get("name") or ""
+                addr = loc.get("address")
+                if isinstance(addr, dict):
+                    city = addr.get("addressLocality") or ""
+                    region = addr.get("addressRegion") or "TN"
+                elif isinstance(addr, str):
+                    venue_name = venue_name or addr
+            elif isinstance(loc, str):
+                venue_name = loc
+            city_line = f"{city}, {region}".strip().strip(",").strip() if city else ""
+            location = ", ".join(p for p in [venue_name, city_line] if p) or f"{default_area}, TN"
+
+            img = ev.get("image")
+            if isinstance(img, list):
+                img = img[0] if img else ""
+            if isinstance(img, dict):
+                img = img.get("url") or ""
+            img = img if isinstance(img, str) else ""
+
+            price_text = ""
+            offers = ev.get("offers")
+            if isinstance(offers, list):
+                offers = offers[0] if offers else None
+            if isinstance(offers, dict):
+                price_text = str(offers.get("price") or offers.get("lowPrice") or "")
+
+            detail_url = _jsonld_field(ev, "url") or url
+            chash = content_hash(title + date_str)
+            if chash in seen_hashes:
+                continue
+            seen_hashes.append(chash)
+
+            evt = build_event(
+                title=title, date_str=date_str, description=desc,
+                location=location, venue=venue_name, source=source,
+                source_url=detail_url, image=img, price_text=price_text,
+                time_str=time_str,
+            )
+            evt["neighborhood"] = AREA_FOR_CITY.get(city.lower(), default_area)
+            if end[:10] and end[:10] != date_str:
+                evt["eventEndDate"] = end[:10]
+            if save_event(evt):
+                saved += 1
+        except Exception as e:
+            print(f"    parse error {url[:60]}: {e}")
+        time.sleep(1)  # politeness between detail fetches
+
+    state[source] = {"hashes": seen_hashes[-500:], "lastRun": datetime.datetime.utcnow().isoformat()}
+    print(f"  → {saved} new events saved")
+    return saved
+
+
 # ── Main ───────────────────────────────────────────────────────────────────────
 
 def main():
@@ -2785,6 +2946,10 @@ def main():
     # Outlying-town "The Events Calendar" REST feeds (Pigeon Forge Chamber, etc.)
     for _src, _base, _area in TRIBE_SOURCES:
         _run(_src, crawl_tribe_site, _src, _base, _area, state)
+
+    # Sites with server-rendered schema.org Event JSON-LD (Gatlinburg, etc.)
+    for _src, _listing, _re, _area in JSONLD_SOURCES:
+        _run(_src, crawl_jsonld_site, _src, _listing, _re, _area, state)
 
     # Mirror upcoming public event submissions (Firestore communityEvents) into
     # the catalog for permanence/SEO. Defensive: never crashes the crawl.
