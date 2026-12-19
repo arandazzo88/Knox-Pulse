@@ -553,3 +553,21 @@ body.kp-modal-open { overflow: hidden; }
 @media (max-width:640px){
   .ad-tiers{ grid-template-columns:1fr; }
 }
+
+/* Thank-you panel: paid "Feature it" CTA */
+.ty-feature-wrap{
+  margin:18px 0 4px; padding:16px; border-radius:var(--radius);
+  background:var(--surface); border:1px solid var(--gold);
+}
+.ty-feature-head{ font-weight:800; color:var(--gold); font-size:.95rem; margin-bottom:4px; }
+.ty-feature-sub{ font-size:.82rem; color:var(--text-2); line-height:1.45; margin:0 0 12px; }
+.ty-feature-btns{ display:flex; gap:10px; flex-wrap:wrap; }
+.ty-feature-btn{
+  flex:1; min-width:140px; cursor:pointer; font-weight:700; font-size:.85rem;
+  padding:10px 14px; border-radius:var(--radius-sm);
+  background:#ffffff12; color:var(--text); border:1px solid var(--border);
+  transition:border-color .15s,filter .15s;
+}
+.ty-feature-btn:hover{ border-color:var(--gold); }
+.ty-feature-btn.primary{ background:var(--gold); color:#1a1200; border-color:var(--gold); }
+.ty-feature-btn.primary:hover{ filter:brightness(1.05); }

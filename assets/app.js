@@ -1433,7 +1433,9 @@ async function efHandlePublicSubmit(){
   }
   try{
     if(db){
-      await db.collection('communityEvents').add({...event,submittedAt:firebase.firestore.FieldValue.serverTimestamp()});
+      // Key the doc by the event's own id (not an auto id) so the admin sponsor
+      // toggle and the Stripe webhook can address communityEvents/<id> directly.
+      await db.collection('communityEvents').doc(id).set({...event,id,submittedAt:firebase.firestore.FieldValue.serverTimestamp()});
       // After the write succeeds, email the owner so submissions aren't missed.
       // Reuses the exact EmailJS integration the Edit-Request flow uses (same
       // service/template/public key → same owner inbox). Wrapped in its own
@@ -1458,6 +1460,39 @@ async function efHandlePublicSubmit(){
 // ============================================================
 let _tyShareUrl = '';
 let _tyShareTitle = '';
+let _tyFeatureId = '';   // id of the just-submitted event, for paid featuring
+
+// Paid-featuring (Stripe). Reveals the "Feature it" CTA on the thank-you panel
+// only when the owner has set up payments, and only the configured plans.
+async function maybeOfferFeature(eventId){
+  _tyFeatureId = eventId || '';
+  const wrap=document.getElementById('ty-feature-wrap');
+  if(!wrap || !_tyFeatureId) return;
+  try{
+    const r=await fetch('/api/feature-checkout',{credentials:'same-origin'});
+    const d=await r.json().catch(()=>({}));
+    if(!d || !d.configured){ wrap.style.display='none'; return; }
+    const mBtn=document.getElementById('ty-feature-monthly');
+    const oBtn=document.getElementById('ty-feature-once');
+    if(mBtn) mBtn.style.display=(d.plans&&d.plans.monthly)?'':'none';
+    if(oBtn) oBtn.style.display=(d.plans&&d.plans.once)?'':'none';
+    wrap.style.display=((d.plans&&(d.plans.monthly||d.plans.once)))?'':'none';
+  }catch(e){ wrap.style.display='none'; }
+}
+
+// Start Stripe Checkout for the just-submitted event, then redirect to Stripe.
+async function startFeatureCheckout(plan){
+  if(!_tyFeatureId){ showToast('Submit your event first.'); return; }
+  try{
+    const r=await fetch('/api/feature-checkout',{
+      method:'POST', headers:{'Content-Type':'application/json'}, credentials:'same-origin',
+      body:JSON.stringify({eventId:_tyFeatureId, plan})
+    });
+    const d=await r.json().catch(()=>({}));
+    if(r.ok && d.url){ window.location.href=d.url; return; }
+    showToast(d.error||'Featuring isn’t available right now.');
+  }catch(e){ showToast('Could not start checkout.'); }
+}
 
 function showSubmissionThankYou(listing){
   const path = eventPath(listing);                 // /events/<slug>
@@ -1475,6 +1510,9 @@ function showSubmissionThankYou(listing){
 
   const m = document.getElementById('thankyou-modal');
   if(m) m.classList.add('open');
+
+  // Offer paid featuring for this freshly-submitted event (if payments are live).
+  try{ maybeOfferFeature(listing.id); }catch(e){}
 }
 
 // The copy-paste badge an organizer drops on their own site. Anchor → the
@@ -2446,6 +2484,11 @@ async function notifyEditRequestEmails(listing, editType, details, contact){
   const params=new URLSearchParams(window.location.search);
   const eid=params.get('event');
   if(eid) setTimeout(()=>openDetail(eid),400);
+  // Return from Stripe Checkout.
+  const feat=params.get('featured');
+  if(feat==='success'){ setTimeout(()=>showToast('Payment received — your event will be featured shortly. 🎉'),600); }
+  else if(feat==='cancel'){ setTimeout(()=>showToast('Checkout canceled — no charge made.'),600); }
+  if(feat){ try{ history.replaceState({},'', window.location.pathname); }catch(e){} }
 })();
 
 document.getElementById('detail-modal').addEventListener('click',function(e){if(e.target===this) closeModal();});
