@@ -14,7 +14,7 @@
  */
 
 import { slugFor, findListingBySlug } from '../_shared/slug.js';
-import { getNextOccurrenceDate, getEndDate, esc } from '../_shared/occurrence.js';
+import { getNextOccurrenceDate, getEndDate, isoDate, esc } from '../_shared/occurrence.js';
 
 const SITE = 'https://www.theknoxpulse.com';
 const FALLBACK_IMAGE = `${SITE}/og-image.jpg`;
@@ -184,9 +184,24 @@ function buildIcs(listing, pageUrl) {
 
 // ── Event JSON-LD (reuses occurrence helpers; image = listing image) ───────────
 
+/** Default endDate = startDate + 2h, clamped to the same calendar day. */
+function defaultEndDate(startDate) {
+  const [datePart, timePart] = String(startDate).split('T');
+  const [hh, mm] = (timePart || '12:00').split(':').map(Number);
+  let eh = (isNaN(hh) ? 12 : hh) + 2;
+  let em = isNaN(mm) ? 0 : mm;
+  if (eh >= 24) { eh = 23; em = 59; }
+  return `${datePart}T${String(eh).padStart(2, '0')}:${String(em).padStart(2, '0')}`;
+}
+
 function buildEventLd(listing, pageUrl) {
   const startDate = getNextOccurrenceDate(listing);
-  const endDate = getEndDate(listing, startDate);
+  // schema.org/Event requires startDate. Listings with no determinable
+  // upcoming date (dateless venues/attractions, or recurring/annual events
+  // with no occurrence in the search window) must NOT be marked up as an
+  // Event — doing so triggers Google's "Missing field startDate" error.
+  if (!startDate) return null;
+  const endDate = getEndDate(listing, startDate) || defaultEndDate(startDate);
   const isFree = listing.costScale === 'Free' || !listing.costScale;
   const priceText = listing.price || (isFree ? '0' : null);
   const offers = priceText !== null ? {
@@ -195,6 +210,7 @@ function buildEventLd(listing, pageUrl) {
     priceCurrency: 'USD',
     availability: 'https://schema.org/InStock',
     url: pageUrl,
+    validFrom: isoDate(new Date()),
   } : undefined;
 
   return {
@@ -208,8 +224,8 @@ function buildEventLd(listing, pageUrl) {
     eventAttendanceMode: listing.indoorOutdoor === 'Online'
       ? 'https://schema.org/OnlineEventAttendanceMode'
       : 'https://schema.org/OfflineEventAttendanceMode',
-    ...(startDate ? { startDate } : {}),
-    ...(endDate ? { endDate } : {}),
+    startDate,
+    endDate,
     ...(offers ? { offers } : {}),
     isAccessibleForFree: isFree,
     organizer: { '@type': 'Organization', name: 'Knox Pulse', url: SITE },
@@ -398,7 +414,9 @@ function renderEventPage(listing, listings, canonical) {
     || (!/^\d/.test((listing.location || '').split(',')[0].trim()) ? (listing.location || '').split(',')[0].trim() : '');
 
   const ld = buildEventLd(listing, canonical);
-  const ldScript = `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}<\/script>`;
+  const ldScript = ld
+    ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}<\/script>`
+    : '';
 
   const heroHtml = listing.image
     ? `<img class="hero-img" src="${esc(listing.image)}" alt="${esc(listing.title)}"/>`
