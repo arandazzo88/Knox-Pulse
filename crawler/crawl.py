@@ -2867,6 +2867,215 @@ def crawl_jsonld_site(source, listing_url, link_re, default_area, state):
 
 # ── Main ───────────────────────────────────────────────────────────────────────
 
+# ── Honky Tonk Events (public Google Calendar iCal feed) ────────────────────
+#
+# Ported from the weekly Cowork task on Daz's Mac, which read this calendar
+# through the Google Calendar connector. The calendar is PUBLISHED PUBLICLY, so
+# CI can read it directly as an iCal (.ics) subscription feed — no OAuth, no
+# logged-in browser. This is an owner-published data feed (like the Firestore
+# and Ticketmaster API sources), not web crawling, so it is not robots-gated.
+HONKY_TONK_ICS = os.environ.get(
+    "HONKY_TONK_ICS",
+    "https://calendar.google.com/calendar/ical/"
+    "9f2bc8a8f524cb28d9b971497a976d155319d07b565400255015c3f23b2924ab"
+    "%40group.calendar.google.com/public/basic.ics",
+)
+# How far ahead to pull calendar events (the Cowork task used ~5 weeks). Kept
+# modest so a bar calendar with 1000+ future entries doesn't flood listings;
+# expired entries are pruned automatically by prune_expired_events().
+HONKY_TONK_WINDOW_DAYS = 42
+# Clearly out-of-area cities that occasionally appear on the calendar — skipped.
+_HT_FAR_CITIES = (
+    "nashville", "bristol", "newport", "chattanooga", "asheville",
+    "atlanta", "memphis", "cookeville",
+)
+
+
+def _ical_unfold(text):
+    """Un-fold RFC 5545 content lines: a CRLF (or LF) followed by a space or tab
+    is a line continuation and the break + leading whitespace is removed."""
+    return re.sub(r"\r?\n[ \t]", "", text)
+
+
+def _ical_unescape(value):
+    """Decode iCal TEXT escaping (\\n, \\,, \\;, \\\\)."""
+    out = []
+    i = 0
+    while i < len(value):
+        ch = value[i]
+        if ch == "\\" and i + 1 < len(value):
+            nxt = value[i + 1]
+            out.append({"n": "\n", "N": "\n"}.get(nxt, nxt))
+            i += 2
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
+
+
+def _ical_parse_dt(raw, params):
+    """Parse an iCal DTSTART/DTEND value into (date_str 'YYYY-MM-DD',
+    time_str 'HH:MM' or '') in America/New_York. Handles UTC ('...Z'), TZID
+    params, and all-day (VALUE=DATE) values. Returns (None, '') on failure."""
+    try:
+        from zoneinfo import ZoneInfo
+        et = ZoneInfo("America/New_York")
+    except Exception:
+        et = None
+    raw = raw.strip()
+    # All-day: VALUE=DATE or an 8-digit date with no time component.
+    if params.get("VALUE") == "DATE" or re.fullmatch(r"\d{8}", raw):
+        try:
+            d = datetime.datetime.strptime(raw[:8], "%Y%m%d")
+            return d.strftime("%Y-%m-%d"), ""
+        except ValueError:
+            return None, ""
+    m = re.match(r"(\d{8})T(\d{6})(Z?)", raw)
+    if not m:
+        return None, ""
+    date_part, time_part, zulu = m.groups()
+    try:
+        dt = datetime.datetime.strptime(date_part + time_part, "%Y%m%d%H%M%S")
+    except ValueError:
+        return None, ""
+    tzid = params.get("TZID")
+    if et is not None:
+        try:
+            if zulu == "Z":
+                dt = dt.replace(tzinfo=ZoneInfo("UTC")).astimezone(et)
+            elif tzid:
+                dt = dt.replace(tzinfo=ZoneInfo(tzid)).astimezone(et)
+            # naive/floating: assume already local, leave as-is
+        except Exception:
+            pass
+    return dt.strftime("%Y-%m-%d"), dt.strftime("%H:%M")
+
+
+def _ical_events(ics_text):
+    """Yield dicts of the properties of each VEVENT in an iCal document.
+    Each property becomes {name: value}; name-with-params also stored raw so
+    _ical_parse_dt can read TZID/VALUE. Robust to folding and unknown props."""
+    text = _ical_unfold(ics_text)
+    in_event = False
+    cur = None
+    for line in text.split("\n"):
+        line = line.rstrip("\r")
+        if line == "BEGIN:VEVENT":
+            in_event, cur = True, {"_params": {}}
+            continue
+        if line == "END:VEVENT":
+            if cur:
+                yield cur
+            in_event, cur = False, None
+            continue
+        if not in_event or ":" not in line:
+            continue
+        key, _, value = line.partition(":")
+        name, _, param_str = key.partition(";")
+        name = name.upper()
+        params = {}
+        for p in param_str.split(";"):
+            if "=" in p:
+                pk, _, pv = p.partition("=")
+                params[pk.upper()] = pv
+        cur[name] = value
+        if params:
+            cur["_params"][name] = params
+    return
+
+
+def crawl_honky_tonk_calendar(state):
+    source = "honky-tonk-calendar"
+    print(f"\n── {source} (public Google Calendar iCal) ──")
+    saved = 0
+    seen_hashes = state.get(source, {}).get("hashes", [])
+    try:
+        resp = requests.get(HONKY_TONK_ICS, headers=HEADERS, timeout=30)
+        if resp.status_code != 200 or "BEGIN:VCALENDAR" not in resp.text:
+            print(f"  feed unavailable (HTTP {resp.status_code}) — skipping")
+            return 0
+    except Exception as e:
+        print(f"  fetch error: {e} — skipping")
+        return 0
+
+    today = datetime.date.today()
+    window_end = today + datetime.timedelta(days=HONKY_TONK_WINDOW_DAYS)
+
+    for ev in _ical_events(resp.text):
+        try:
+            title = _ical_unescape(ev.get("SUMMARY", "")).strip()
+            if not title or len(title) < 3:
+                continue
+            # Skip personal/non-public entries (asterisk-wrapped) and birthdays.
+            if title.startswith("*") and title.endswith("*"):
+                continue
+            low_title = title.lower()
+            if "birthday" in low_title or "b-day" in low_title:
+                continue
+
+            date_str, time_str = _ical_parse_dt(
+                ev.get("DTSTART", ""), ev.get("_params", {}).get("DTSTART", {})
+            )
+            if not date_str:
+                continue
+            d = datetime.datetime.strptime(date_str, "%Y-%m-%d").date()
+            if d < today or d > window_end:
+                continue
+
+            _end_str, end_time = _ical_parse_dt(
+                ev.get("DTEND", ""), ev.get("_params", {}).get("DTEND", {})
+            )
+
+            location = _ical_unescape(ev.get("LOCATION", "")).strip()
+            if any(c in location.lower() for c in _HT_FAR_CITIES):
+                continue
+            venue = location.split(",")[0].strip() if location else ""
+            description = _ical_unescape(ev.get("DESCRIPTION", "")).strip()
+
+            uid = ev.get("UID", "")
+            chash = content_hash(uid + date_str) if uid else content_hash(title + date_str)
+            if chash in seen_hashes:
+                continue
+            seen_hashes.append(chash)
+
+            # Light price parse from the description (the Cowork task did this);
+            # a bare "$NN" token, else Free when the text says so, else unknown.
+            pm = re.search(r"\$\s?\d+(?:\.\d{2})?", description)
+            if pm:
+                price_text = pm.group(0).replace(" ", "")
+            elif re.search(r"\b(free|no cover)\b", description, re.I) or re.search(r"\bfree\b", title, re.I):
+                price_text = "Free"
+            else:
+                price_text = ""
+
+            evt = build_event(
+                title=title,
+                date_str=date_str,
+                description=description,
+                location=location or "Knoxville, TN",
+                venue=venue,
+                source=source,
+                source_url="",
+                time_str=time_str,
+                price_text=price_text,
+            )
+            # Calendar entries are concrete dated one-offs: override build_event's
+            # text-based recurring heuristic so days/type match the real date.
+            py_wd = d.weekday()  # Mon=0..Sun=6
+            evt["eventType"] = "one-time"
+            evt["daysOfWeek"] = [(py_wd + 1) % 7]  # site: Sun=0..Sat=6
+            evt["recurrenceRule"] = None
+            evt["endTime"] = end_time or ""
+            if save_event(evt):
+                saved += 1
+        except Exception as e:
+            print(f"    event error: {e}")
+
+    state[source] = {"hashes": seen_hashes[-1000:], "lastRun": datetime.datetime.utcnow().isoformat()}
+    print(f"  → {saved} new events saved")
+    return saved
+
+
 def main():
     start_time = time.time()
     print(f"Knox Pulse Crawler — {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M')} UTC")
@@ -2942,6 +3151,7 @@ def main():
     _run("knoxart.org", crawl_kma, state)
     _run("utsports.com/football", crawl_utsports_football, state)
     _run("ticketmaster.com/knoxville", crawl_ticketmaster_thompson_boling, state)
+    _run("honky-tonk-calendar", crawl_honky_tonk_calendar, state)
 
     # Outlying-town "The Events Calendar" REST feeds (Pigeon Forge Chamber, etc.)
     for _src, _base, _area in TRIBE_SOURCES:
