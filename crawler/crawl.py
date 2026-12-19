@@ -634,6 +634,10 @@ NEIGHBORHOOD_KEYWORDS = {
     "Maryville": ["maryville", "alcoa"],
     "Oak Ridge": ["oak ridge"],
     "Clinton": ["clinton"],
+    "Kodak": ["kodak"],
+    # NOTE: deliberately NO "kingston" keyword here — it would false-match
+    # "Kingston Pike", a major Knoxville street. Kingston-town events are tagged
+    # via AREA_FOR_CITY (keyed on the parsed venue city, not free text).
     "Downtown": [
         "market square", "gay street", "old city", "world's fair", "convention center",
         "civic auditorium", "main street", "summit", "henley", "clinch", "downtown",
@@ -1833,7 +1837,7 @@ AREA_FOR_CITY = {
     "pigeon forge": "Sevierville", "sevierville": "Sevierville",
     "gatlinburg": "Gatlinburg", "maryville": "Maryville", "alcoa": "Maryville",
     "oak ridge": "Oak Ridge", "lenoir city": "Lenoir City",
-    "clinton": "Clinton",
+    "clinton": "Clinton", "kodak": "Kodak", "kingston": "Kingston",
 }
 
 # WordPress sites running "The Events Calendar" plugin, which exposes a clean,

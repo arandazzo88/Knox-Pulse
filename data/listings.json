@@ -6526,7 +6526,7 @@
       "family friendly",
       "state park"
     ],
-    "neighborhood": "East Knoxville",
+    "neighborhood": "Kodak",
     "lat": 35.943,
     "lng": -83.685,
     "image": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&h=800&q=80",
@@ -14521,5 +14521,187 @@
     "lat": 36.0411,
     "lng": -84.1016,
     "website": "https://alwaysaspire.com"
+  },
+  {
+    "id": "dumplin-valley-bluegrass",
+    "title": "Dumplin Valley Bluegrass Festival",
+    "category": "Festivals & Events",
+    "location": "Dumplin Valley Farm, Kodak",
+    "venueName": "Dumplin Valley Farm",
+    "description": "A long-running annual bluegrass festival on a family farm off I-40 exit 407 in Kodak, with regional and touring acts, camping and jam sessions. Held each September.",
+    "indoorOutdoor": "Outdoor",
+    "ageRestrictions": "All Ages",
+    "timeOfDay": "Afternoon",
+    "costScale": "$$",
+    "season": "Fall",
+    "underground": false,
+    "emoji": "🪕",
+    "eventType": "recurring",
+    "recurrenceRule": {
+      "type": "annual",
+      "month": 9
+    },
+    "daysOfWeek": [
+      4,
+      5,
+      6
+    ],
+    "tags": [
+      "bluegrass",
+      "festival",
+      "kodak",
+      "music",
+      "camping",
+      "annual"
+    ],
+    "neighborhood": "Kodak",
+    "lat": 35.988,
+    "lng": -83.515,
+    "website": "https://dumplinvalleybluegrass.com"
+  },
+  {
+    "id": "fort-southwest-point",
+    "title": "Fort Southwest Point",
+    "category": "Arts & Museums",
+    "location": "Southwest Point Park, SR-58, Kingston",
+    "venueName": "Fort Southwest Point",
+    "description": "A reconstructed 1797 federal frontier fort on a bluff above Watts Bar Lake, with a visitor center and museum telling the story of early Tennessee and U.S.–Cherokee relations. Becoming a Tennessee State Park.",
+    "indoorOutdoor": "Both",
+    "ageRestrictions": "All Ages",
+    "timeOfDay": "Afternoon",
+    "costScale": "Free",
+    "season": "Year-round",
+    "underground": false,
+    "emoji": "🏰",
+    "eventType": "venue",
+    "daysOfWeek": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "tags": [
+      "history",
+      "fort",
+      "museum",
+      "kingston",
+      "cherokee",
+      "free"
+    ],
+    "neighborhood": "Kingston",
+    "lat": 35.8606,
+    "lng": -84.5292
+  },
+  {
+    "id": "kingston-lakeside-farmers-market",
+    "title": "Kingston Lakeside Farmers Market",
+    "category": "Markets",
+    "location": "203 S Kentucky St, Kingston",
+    "venueName": "Downtown Kingston",
+    "description": "A seasonal Saturday-morning market in downtown Kingston with local produce, meats and crafts, a short walk from the Watts Bar Lake waterfront.",
+    "indoorOutdoor": "Outdoor",
+    "ageRestrictions": "All Ages",
+    "timeOfDay": "Morning",
+    "costScale": "Free",
+    "season": "Spring,Summer,Fall",
+    "underground": false,
+    "emoji": "🍑",
+    "eventType": "recurring",
+    "recurrenceRule": {
+      "type": "weekly",
+      "days": [
+        6
+      ]
+    },
+    "daysOfWeek": [
+      6
+    ],
+    "startTime": "09:00",
+    "endTime": "12:00",
+    "tags": [
+      "farmers market",
+      "kingston",
+      "roane county",
+      "local",
+      "saturday",
+      "free"
+    ],
+    "neighborhood": "Kingston",
+    "lat": 35.8775,
+    "lng": -84.509
+  },
+  {
+    "id": "kingston-city-park",
+    "title": "Kingston City Park",
+    "category": "Outdoor & Nature",
+    "location": "333 W Race St, Kingston",
+    "venueName": "Kingston City Park",
+    "description": "A lakeside park on Watts Bar Lake with playgrounds, boat ramps, tennis, pickleball and basketball courts and a riverside fitness court — the hub for Kingston's summer events.",
+    "indoorOutdoor": "Outdoor",
+    "ageRestrictions": "All Ages",
+    "timeOfDay": "Afternoon",
+    "costScale": "Free",
+    "season": "Year-round",
+    "underground": false,
+    "emoji": "🏞️",
+    "eventType": "venue",
+    "daysOfWeek": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "tags": [
+      "park",
+      "lake",
+      "watts bar",
+      "kingston",
+      "pickleball",
+      "free",
+      "outdoor"
+    ],
+    "neighborhood": "Kingston",
+    "lat": 35.8775,
+    "lng": -84.516
+  },
+  {
+    "id": "roane-county-history-museum",
+    "title": "Roane County Museum of History & Art",
+    "category": "Arts & Museums",
+    "location": "Historic Roane County Courthouse, Kingston",
+    "venueName": "Historic Roane County Courthouse",
+    "description": "Local history and art exhibits inside the historic Roane County Courthouse in downtown Kingston, with county archives and rotating displays.",
+    "indoorOutdoor": "Indoor",
+    "ageRestrictions": "All Ages",
+    "timeOfDay": "Afternoon",
+    "costScale": "Free",
+    "season": "Year-round",
+    "underground": false,
+    "emoji": "🏛️",
+    "eventType": "venue",
+    "daysOfWeek": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "tags": [
+      "museum",
+      "history",
+      "art",
+      "kingston",
+      "roane county",
+      "free"
+    ],
+    "neighborhood": "Kingston",
+    "lat": 35.8796,
+    "lng": -84.5087
   }
 ]
