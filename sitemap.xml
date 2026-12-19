@@ -2251,6 +2251,36 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.theknoxpulse.com/events/dumplin-valley-bluegrass-festival-bbd241</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/fort-southwest-point-d8b0b9</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/kingston-lakeside-farmers-market-3b0a26</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/kingston-city-park-f183f6</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/roane-county-museum-of-history-art-ea4c5d</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.theknoxpulse.com/this-weekend</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>daily</changefreq>
@@ -2336,6 +2366,12 @@
   </url>
   <url>
     <loc>https://www.theknoxpulse.com/neighborhoods/island-home</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/neighborhoods/kingston</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>
