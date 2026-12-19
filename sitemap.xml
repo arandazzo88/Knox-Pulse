@@ -2239,6 +2239,18 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.theknoxpulse.com/events/aspire-park-1051a7</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/events/aspirations-in-light-53347b</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.theknoxpulse.com/this-weekend</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>daily</changefreq>
@@ -2408,6 +2420,12 @@
   </url>
   <url>
     <loc>https://www.theknoxpulse.com/venues/808-knox</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.theknoxpulse.com/venues/aspire-park</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>

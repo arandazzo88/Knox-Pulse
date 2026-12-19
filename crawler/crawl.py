@@ -633,6 +633,7 @@ NEIGHBORHOOD_KEYWORDS = {
     "Sevierville": ["sevierville", "pigeon forge"],
     "Maryville": ["maryville", "alcoa"],
     "Oak Ridge": ["oak ridge"],
+    "Clinton": ["clinton"],
     "Downtown": [
         "market square", "gay street", "old city", "world's fair", "convention center",
         "civic auditorium", "main street", "summit", "henley", "clinch", "downtown",
@@ -1832,6 +1833,7 @@ AREA_FOR_CITY = {
     "pigeon forge": "Sevierville", "sevierville": "Sevierville",
     "gatlinburg": "Gatlinburg", "maryville": "Maryville", "alcoa": "Maryville",
     "oak ridge": "Oak Ridge", "lenoir city": "Lenoir City",
+    "clinton": "Clinton",
 }
 
 # WordPress sites running "The Events Calendar" plugin, which exposes a clean,

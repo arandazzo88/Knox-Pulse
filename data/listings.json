@@ -14424,5 +14424,102 @@
       5,
       6
     ]
+  },
+  {
+    "id": "aspire-park-clinton",
+    "title": "Aspire Park",
+    "category": "Outdoor & Nature",
+    "location": "777 Aspire Dr, Clinton",
+    "venueName": "Aspire Park",
+    "description": "A 300-acre public park on the Clinch River with about 22 miles of trails for hiking, biking and jogging, a non-motorized boat launch and fishing pier, wildlife, The Pearl restaurant and event venues. Free and open daily dawn to 4 PM (reservations after 4 PM).",
+    "indoorOutdoor": "Outdoor",
+    "ageRestrictions": "All Ages",
+    "timeOfDay": "Afternoon",
+    "costScale": "Free",
+    "season": "Year-round",
+    "underground": false,
+    "emoji": "🌲",
+    "eventType": "venue",
+    "daysOfWeek": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "tags": [
+      "park",
+      "trails",
+      "clinch river",
+      "clinton",
+      "hiking",
+      "kayaking",
+      "free",
+      "outdoor"
+    ],
+    "neighborhood": "Clinton",
+    "lat": 36.0411,
+    "lng": -84.1016,
+    "phone": "(865) 457-7777",
+    "website": "https://alwaysaspire.com"
+  },
+  {
+    "id": "aspirations-in-light-clinton",
+    "title": "Aspirations in Light",
+    "category": "Festivals & Events",
+    "location": "777 Aspire Dr, Clinton",
+    "venueName": "Aspire Park",
+    "description": "A walk-through holiday light show at Aspire Park, billed as one of the Southeast's longest, with illuminated trails along the Clinch River. Runs nightly from mid-November through early January. Ticketed; reservations required.",
+    "indoorOutdoor": "Outdoor",
+    "ageRestrictions": "All Ages",
+    "timeOfDay": "Evening",
+    "costScale": "$$",
+    "season": "Winter",
+    "underground": false,
+    "emoji": "✨",
+    "eventType": "recurring",
+    "recurrenceRule": {
+      "type": "weekly-seasonal",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "months": [
+        11,
+        12,
+        1
+      ]
+    },
+    "daysOfWeek": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "startTime": "17:30",
+    "endTime": "22:00",
+    "tags": [
+      "holiday",
+      "lights",
+      "clinton",
+      "aspire park",
+      "winter",
+      "christmas",
+      "family"
+    ],
+    "neighborhood": "Clinton",
+    "lat": 36.0411,
+    "lng": -84.1016,
+    "website": "https://alwaysaspire.com"
   }
 ]
