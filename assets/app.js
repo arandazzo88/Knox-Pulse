@@ -22,6 +22,12 @@ try {
 // (the single source of truth, also consumed by the SSR middleware).
 let LISTINGS = [];
 
+// Featured overlay: { listingId: {featured, featuredUntil} }. Decouples the
+// Sponsored flag from the listing doc so ANY listing — including catalog ones
+// in data/listings.json that are deduped out of allListings() — can be made
+// featured. Populated from the `listings` Firestore collection on load.
+let featuredOverlay = (function(){ try{ return JSON.parse(localStorage.getItem('kp_featured')||'{}'); }catch(e){ return {}; } })();
+
 // Venue photo library (Package 7) — venue name → {photo, photo_source, ...}.
 // Loaded defensively from /data/venues.json; if the file is absent or the
 // fetch fails, VENUES stays {} and image behavior is EXACTLY as before.
@@ -75,9 +81,15 @@ function imgSrc(l){ return (l && (l.image || venuePhoto(l) || ACTIVITY_IMG[l.cat
 // Paid placement is always clearly labeled "Sponsored" per FTC guidance.
 // ============================================================
 function isFeatured(l){
-  if(!l || !l.featured) return false;
-  if(l.featuredUntil){
-    try{ if(String(l.featuredUntil) < todayStr()) return false; }catch(e){}
+  if(!l) return false;
+  const o = featuredOverlay && featuredOverlay[l.id];
+  // The server-managed overlay wins when present; otherwise fall back to a
+  // flag on the doc itself (legacy / local).
+  let feat = (o && typeof o.featured === 'boolean') ? o.featured : !!l.featured;
+  if(!feat) return false;
+  const until = (o && o.featuredUntil) || l.featuredUntil;
+  if(until){
+    try{ if(String(until) < todayStr()) return false; }catch(e){}
   }
   return true;
 }
@@ -128,10 +140,22 @@ let editRequests = JSON.parse(localStorage.getItem('kp_edits')||'[]');
 async function initFromFirestore(){
   if(!db){applyFilters();return;}
   try {
-    // ── Custom listings (admin-added) ────────────────────────
+    // ── Custom listings (admin-added) + featured overlay ─────
     const lSnap = await db.collection('listings').get();
-    customListings = lSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const rawListings = lSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    // Any `listings` doc carrying a `featured` field featureizes the listing
+    // with that id (catalog, community, or custom). Stub docs (no title) carry
+    // only the flag — they must NOT render as listings, so filter them out of
+    // customListings while still reading their flag into the overlay.
+    featuredOverlay = {};
+    rawListings.forEach(d => {
+      if (d && Object.prototype.hasOwnProperty.call(d, 'featured')) {
+        featuredOverlay[d.id] = { featured: !!d.featured, featuredUntil: d.featuredUntil || null };
+      }
+    });
+    customListings = rawListings.filter(d => d.title);
     localStorage.setItem(CUSTOM_LISTINGS_KEY, JSON.stringify(customListings));
+    localStorage.setItem('kp_featured', JSON.stringify(featuredOverlay));
 
     // ── Community-submitted events ───────────────────────────
     // No orderBy: imported events may lack submittedAt, causing Firestore to exclude them
@@ -1002,6 +1026,26 @@ function openDetail(id){
     <button class="modal-util-btn" onclick="addToCalendar('${l.id}')">📅 Add to Calendar</button>
     <a class="modal-util-btn" href="${eventPath(l)}" style="text-decoration:none;">🔗 Open full page</a>
   `;
+
+  // Paid "Feature this listing" CTA — any listing, shown only when payments are
+  // live and the listing isn't already featured.
+  (function(){
+    const qa=document.getElementById('modal-quick-actions');
+    let host=document.getElementById('modal-feature-cta');
+    if(!host){ host=document.createElement('div'); host.id='modal-feature-cta'; host.className='modal-feature-cta'; qa.insertAdjacentElement('afterend',host); }
+    host.style.display='none'; host.innerHTML='';
+    if(isFeatured(l)) return;
+    ensureFeatureCfg().then(cfg=>{
+      if(!cfg || !cfg.configured || currentListing!==l) return;
+      const plans=cfg.plans||{};
+      if(!plans.monthly && !plans.once) return;
+      const btns=[];
+      if(plans.monthly) btns.push(`<button class="mfc-btn primary" onclick="startFeatureCheckout('monthly','${l.id}')">Feature — monthly</button>`);
+      if(plans.once) btns.push(`<button class="mfc-btn" onclick="startFeatureCheckout('once','${l.id}')">One-time (30 days)</button>`);
+      host.innerHTML=`<span class="mfc-label">✦ Promote this listing</span><div class="mfc-btns">${btns.join('')}</div>`;
+      host.style.display='';
+    });
+  })();
   document.getElementById('modal-sched').textContent=getScheduleLabel(l);
   const modalPrice=priceDisplay(l);
   // Show price prominently in meta section
@@ -1433,7 +1477,9 @@ async function efHandlePublicSubmit(){
   }
   try{
     if(db){
-      await db.collection('communityEvents').add({...event,submittedAt:firebase.firestore.FieldValue.serverTimestamp()});
+      // Key the doc by the event's own id (not an auto id) so the admin sponsor
+      // toggle and the Stripe webhook can address communityEvents/<id> directly.
+      await db.collection('communityEvents').doc(id).set({...event,id,submittedAt:firebase.firestore.FieldValue.serverTimestamp()});
       // After the write succeeds, email the owner so submissions aren't missed.
       // Reuses the exact EmailJS integration the Edit-Request flow uses (same
       // service/template/public key → same owner inbox). Wrapped in its own
@@ -1458,6 +1504,49 @@ async function efHandlePublicSubmit(){
 // ============================================================
 let _tyShareUrl = '';
 let _tyShareTitle = '';
+let _tyFeatureId = '';   // id of the just-submitted event, for paid featuring
+let _featureCfg = null;  // cached { configured, plans:{monthly,once} }
+
+// Fetch (once) whether paid featuring is live and which plans exist.
+async function ensureFeatureCfg(){
+  if(_featureCfg) return _featureCfg;
+  try{
+    const r=await fetch('/api/feature-checkout',{credentials:'same-origin'});
+    _featureCfg=await r.json().catch(()=>({configured:false}));
+  }catch(e){ _featureCfg={configured:false}; }
+  return _featureCfg;
+}
+
+// Reveal the "Feature it" CTA on the thank-you panel only when payments are set
+// up, and only for the configured plans.
+async function maybeOfferFeature(eventId){
+  _tyFeatureId = eventId || '';
+  const wrap=document.getElementById('ty-feature-wrap');
+  if(!wrap || !_tyFeatureId) return;
+  const d=await ensureFeatureCfg();
+  if(!d || !d.configured){ wrap.style.display='none'; return; }
+  const mBtn=document.getElementById('ty-feature-monthly');
+  const oBtn=document.getElementById('ty-feature-once');
+  if(mBtn) mBtn.style.display=(d.plans&&d.plans.monthly)?'':'none';
+  if(oBtn) oBtn.style.display=(d.plans&&d.plans.once)?'':'none';
+  wrap.style.display=((d.plans&&(d.plans.monthly||d.plans.once)))?'':'none';
+}
+
+// Start Stripe Checkout to feature a listing (any id — submitted event, catalog,
+// or custom), then redirect to Stripe. `id` defaults to the just-submitted event.
+async function startFeatureCheckout(plan, id){
+  const listingId = id || _tyFeatureId;
+  if(!listingId){ showToast('Pick a listing first.'); return; }
+  try{
+    const r=await fetch('/api/feature-checkout',{
+      method:'POST', headers:{'Content-Type':'application/json'}, credentials:'same-origin',
+      body:JSON.stringify({listingId, plan})
+    });
+    const d=await r.json().catch(()=>({}));
+    if(r.ok && d.url){ window.location.href=d.url; return; }
+    showToast(d.error||'Featuring isn’t available right now.');
+  }catch(e){ showToast('Could not start checkout.'); }
+}
 
 function showSubmissionThankYou(listing){
   const path = eventPath(listing);                 // /events/<slug>
@@ -1475,6 +1564,9 @@ function showSubmissionThankYou(listing){
 
   const m = document.getElementById('thankyou-modal');
   if(m) m.classList.add('open');
+
+  // Offer paid featuring for this freshly-submitted event (if payments are live).
+  try{ maybeOfferFeature(listing.id); }catch(e){}
 }
 
 // The copy-paste badge an organizer drops on their own site. Anchor → the
@@ -1849,7 +1941,7 @@ function renderAdminListings(){
       <span class="alr-nbhd">${l.neighborhood||''}</span>
       <span style="font-size:.75rem;color:var(--muted);">${l.category}</span>
       <div class="alr-actions">
-        ${customListings.find(x=>x.id===l.id)?`<button class="btn-feature${isFeatured(l)?' on':''}" onclick="toggleFeatured('${l.id}')" title="Mark as a paid sponsor placement (pinned to top with a Sponsored badge)">${isFeatured(l)?'★ Sponsored':'☆ Sponsor'}</button>`:''}
+        <button class="btn-feature${isFeatured(l)?' on':''}" onclick="toggleFeatured('${l.id}')" title="Mark as a sponsor placement (pinned to top with a Sponsored badge)">${isFeatured(l)?'★ Sponsored':'☆ Sponsor'}</button>
         <button class="btn-edit" onclick="adminEditListing('${l.id}')">Edit</button>
         ${customListings.find(x=>x.id===l.id)?`<button class="btn-del" onclick="adminDeleteListing('${l.id}')">Delete</button>`:'<span style="font-size:.7rem;color:var(--muted);padding:4px 6px;" title="Lives in data/listings.json — edit via the weekly cloud task / repo commit">Catalog</span>'}
       </div>
@@ -2106,33 +2198,33 @@ async function promoteToListing(id){
   } catch(e){ console.warn('Firestore promote failed:', e); }
 }
 
-// Toggle a custom (catalog-override) listing's paid-sponsor status.
-async function toggleFeatured(id){
-  const l=customListings.find(x=>x.id===id);
-  if(!l) return;
-  l.featured=!l.featured;
-  if(!l.featured) delete l.featuredUntil;
-  localStorage.setItem(CUSTOM_LISTINGS_KEY,JSON.stringify(customListings));
+// Toggle any listing's Sponsored/featured status via the overlay. Writes go
+// through the admin-gated server function (client writes to `listings` are
+// rule-denied), then update the local overlay so the change shows immediately.
+async function setListingFeatured(id, featured, rerender){
+  const cur=featuredOverlay[id];
+  featuredOverlay[id]={featured:!!featured, featuredUntil:null};
+  localStorage.setItem('kp_featured',JSON.stringify(featuredOverlay));
   applyFilters();
-  renderAdminListings();
-  showToast(l.featured?'Listing marked as Sponsored.':'Sponsored removed.');
-  try { await db.collection('listings').doc(id).set({featured:!!l.featured},{merge:true}); }
-  catch(e){ console.warn('Firestore featured update failed:', e); }
+  if(typeof rerender==='function') rerender();
+  showToast(featured?'Marked as Sponsored.':'Sponsored removed.');
+  try{
+    const r=await fetch('/api/admin-feature',{
+      method:'POST', headers:{'Content-Type':'application/json'}, credentials:'same-origin',
+      body:JSON.stringify({id, featured:!!featured})
+    });
+    if(!r.ok){
+      // Revert the optimistic change if the server rejected it.
+      if(cur) featuredOverlay[id]=cur; else delete featuredOverlay[id];
+      localStorage.setItem('kp_featured',JSON.stringify(featuredOverlay));
+      applyFilters(); if(typeof rerender==='function') rerender();
+      const d=await r.json().catch(()=>({}));
+      showToast(d.error||'Could not save — try again.');
+    }
+  }catch(e){ console.warn('Featured update failed:', e); }
 }
-
-// Toggle a submitted (community) event's paid-sponsor status.
-async function toggleCommunityFeatured(id){
-  const l=communityEvents.find(x=>x.id===id);
-  if(!l) return;
-  l.featured=!l.featured;
-  if(!l.featured) delete l.featuredUntil;
-  localStorage.setItem('kp_events',JSON.stringify(communityEvents));
-  applyFilters();
-  renderAdminCommunity();
-  showToast(l.featured?'Event marked as Sponsored.':'Sponsored removed.');
-  try { await db.collection('communityEvents').doc(id).set({featured:!!l.featured},{merge:true}); }
-  catch(e){ console.warn('Firestore featured update failed:', e); }
-}
+function toggleFeatured(id){ setListingFeatured(id, !isFeatured({id}), renderAdminListings); }
+function toggleCommunityFeatured(id){ setListingFeatured(id, !isFeatured({id}), renderAdminCommunity); }
 
 async function changeAdminPw(){
   const p1=document.getElementById('new-pw-1').value;
@@ -2446,6 +2538,11 @@ async function notifyEditRequestEmails(listing, editType, details, contact){
   const params=new URLSearchParams(window.location.search);
   const eid=params.get('event');
   if(eid) setTimeout(()=>openDetail(eid),400);
+  // Return from Stripe Checkout.
+  const feat=params.get('featured');
+  if(feat==='success'){ setTimeout(()=>showToast('Payment received — your event will be featured shortly. 🎉'),600); }
+  else if(feat==='cancel'){ setTimeout(()=>showToast('Checkout canceled — no charge made.'),600); }
+  if(feat){ try{ history.replaceState({},'', window.location.pathname); }catch(e){} }
 })();
 
 document.getElementById('detail-modal').addEventListener('click',function(e){if(e.target===this) closeModal();});
