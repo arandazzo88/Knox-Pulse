@@ -67,6 +67,28 @@ function venuePhoto(l){
 }
 function imgSrc(l){ return (l && (l.image || venuePhoto(l) || ACTIVITY_IMG[l.category])) || ''; }
 
+// ============================================================
+// SPONSORED / FEATURED LISTINGS (monetization)
+// A listing with featured:true is a paid sponsor placement. It gets a
+// "Sponsored" badge, a gold-accented card, and is pinned to the top of the
+// default browse view. An optional featuredUntil (YYYY-MM-DD) auto-expires it.
+// Paid placement is always clearly labeled "Sponsored" per FTC guidance.
+// ============================================================
+function isFeatured(l){
+  if(!l || !l.featured) return false;
+  if(l.featuredUntil){
+    try{ if(String(l.featuredUntil) < todayStr()) return false; }catch(e){}
+  }
+  return true;
+}
+// Stable-pin featured listings to the front, keeping each group's existing order.
+function pinFeatured(arr){
+  if(!Array.isArray(arr)) return arr;
+  const feat=[], rest=[];
+  for(const l of arr){ (isFeatured(l)?feat:rest).push(l); }
+  return feat.length ? feat.concat(rest) : arr;
+}
+
 // ── Event slug (MUST stay byte-for-byte in sync with functions/_shared/slug.js) ──
 // This is a duplicate of the server module's algorithm so client links match the
 // server-rendered /events/<slug> pages. If you change one copy, change both.
@@ -784,20 +806,25 @@ function applyFilters(){
     });
   }
 
+  // Pin sponsors to the top of the browse view — but never override an active
+  // text search (keeps search honest) and never reorder "near me first".
+  const pinSponsors = !(q && intent_terms.length) && sortBy!=='nearmefirst';
+
   updateFilterBadge();
 
   // No-results fallback: show all panel-filtered listings with a message
   const noMsg=document.getElementById('no-results-msg');
   if(q && filtered.length===0){
-    const fallback=allListings().filter(passesPanel);
+    let fallback=allListings().filter(passesPanel);
     fallback.sort((a,b)=>{const na=getNextOccurrence(a),nb=getNextOccurrence(b);if(na&&nb)return na-nb;if(na)return -1;if(nb)return 1;return 0;});
+    fallback=pinFeatured(fallback);
     if(noMsg) noMsg.style.display='block';
     if(noMsg) noMsg.textContent=`No results for "${q}" — showing all events`;
     renderGrid(document.getElementById('main-grid'), fallback);
     document.getElementById('empty-state').style.display=fallback.length?'none':'block';
   } else {
     if(noMsg) noMsg.style.display='none';
-    renderGrid(document.getElementById('main-grid'), filtered);
+    renderGrid(document.getElementById('main-grid'), pinSponsors?pinFeatured(filtered):filtered);
     document.getElementById('empty-state').style.display=filtered.length?'none':'block';
   }
 
@@ -824,7 +851,9 @@ function buildCard(l){
   const price=priceDisplay(l);
   const venueDisplay=l.venueName||(!/^\d/.test((l.location||'').split(',')[0].trim())?(l.location||'').split(',')[0].trim():'');
   const happeningToday=isHappeningOnDate(l,todayStr());
-  return `<div class="card" role="button" tabindex="0" aria-label="${esc(l.title)} — ${esc(l.category)}. View details." onclick="openDetail('${l.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail('${l.id}');}">
+  const feat=isFeatured(l);
+  return `<div class="card${feat?' kp-featured':''}" role="button" tabindex="0" aria-label="${esc(l.title)} — ${esc(l.category)}. View details." onclick="openDetail('${l.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail('${l.id}');}">
+    ${feat?'<span class="kp-sponsored-badge" title="Paid sponsor placement">✦ Sponsored</span>':''}
     ${imgHtml}
     <div class="card-body">
       <div class="card-chips">
@@ -944,6 +973,19 @@ function openDetail(id){
       : `<div class="modal-img-placeholder">${esc(l.emoji)||'📍'}</div>`;
 
   document.getElementById('modal-title').textContent=l.title;
+
+  // Sponsored label (paid placement) — injected just above the title.
+  let sponsorEl=document.getElementById('modal-sponsored');
+  if(isFeatured(l)){
+    if(!sponsorEl){
+      sponsorEl=document.createElement('div');
+      sponsorEl.id='modal-sponsored';
+      sponsorEl.className='kp-sponsored-label';
+      document.getElementById('modal-title').insertAdjacentElement('beforebegin',sponsorEl);
+    }
+    sponsorEl.textContent='✦ Sponsored';
+    sponsorEl.style.display='';
+  } else if(sponsorEl){ sponsorEl.style.display='none'; }
 
   // Venue name: explicit or extracted from location when it reads as a place name
   const venueEl=document.getElementById('modal-venue');
@@ -1146,6 +1188,24 @@ function openOrgModal() {
 
 function closeOrgModal() {
   document.getElementById('org-modal').classList.remove('open');
+}
+
+// Advertise / sponsorship pitch modal. The CTA opens a prefilled email so an
+// interested business lands straight in our inbox — no form backend needed.
+function openAdvertiseModal() {
+  const link=document.getElementById('advertise-cta-link');
+  if(link){
+    const subject=encodeURIComponent('Advertising with Knox Pulse');
+    const body=encodeURIComponent(
+      "Hi Knox Pulse team,\n\nI'd like to learn about advertising options. A bit about us:\n\n"+
+      "Business / organization:\nWhat we'd like to promote:\nWebsite or Instagram:\nBudget or timeframe (optional):\n\nThanks!");
+    link.href='mailto:support@theknoxpulse.com?subject='+subject+'&body='+body;
+  }
+  document.getElementById('advertise-modal').classList.add('open');
+}
+
+function closeAdvertiseModal() {
+  document.getElementById('advertise-modal').classList.remove('open');
 }
 
 function resetEfForm() {
@@ -1789,6 +1849,7 @@ function renderAdminListings(){
       <span class="alr-nbhd">${l.neighborhood||''}</span>
       <span style="font-size:.75rem;color:var(--muted);">${l.category}</span>
       <div class="alr-actions">
+        ${customListings.find(x=>x.id===l.id)?`<button class="btn-feature${isFeatured(l)?' on':''}" onclick="toggleFeatured('${l.id}')" title="Mark as a paid sponsor placement (pinned to top with a Sponsored badge)">${isFeatured(l)?'★ Sponsored':'☆ Sponsor'}</button>`:''}
         <button class="btn-edit" onclick="adminEditListing('${l.id}')">Edit</button>
         ${customListings.find(x=>x.id===l.id)?`<button class="btn-del" onclick="adminDeleteListing('${l.id}')">Delete</button>`:'<span style="font-size:.7rem;color:var(--muted);padding:4px 6px;" title="Lives in data/listings.json — edit via the weekly cloud task / repo commit">Catalog</span>'}
       </div>
@@ -1848,6 +1909,7 @@ function renderAdminCommunity(){
       ${l.description?`<div style="font-size:.82rem;color:var(--text);line-height:1.45;white-space:pre-wrap;">${esc(l.description)}</div>`:''}
       ${contact.length?`<div style="font-size:.75rem;color:var(--muted);line-height:1.5;">${contact.join(' · ')}</div>`:''}
       <div class="alr-actions" style="gap:8px;flex-wrap:wrap;margin-top:4px;">
+        <button class="btn-feature${isFeatured(l)?' on':''}" onclick="toggleCommunityFeatured('${l.id}')" title="Mark as a paid sponsor placement (pinned to top with a Sponsored badge)">${isFeatured(l)?'★ Sponsored':'☆ Sponsor'}</button>
         <button class="btn-edit" onclick="adminEditCommunity('${l.id}')">✏️ Edit</button>
         ${inList?'':`<button class="btn-edit" onclick="promoteToListing('${l.id}')" title="Copy this event into your permanent catalog (data/listings.json). It already shows on the site until its date passes.">➕ Keep in listings</button>`}
         <button class="btn-del" onclick="deleteCommunityEvent('${l.id}')">🗑 Remove</button>
@@ -2042,6 +2104,34 @@ async function promoteToListing(id){
     await db.collection('listings').doc(newId).set(data);
     await db.collection('communityEvents').doc(id).delete();
   } catch(e){ console.warn('Firestore promote failed:', e); }
+}
+
+// Toggle a custom (catalog-override) listing's paid-sponsor status.
+async function toggleFeatured(id){
+  const l=customListings.find(x=>x.id===id);
+  if(!l) return;
+  l.featured=!l.featured;
+  if(!l.featured) delete l.featuredUntil;
+  localStorage.setItem(CUSTOM_LISTINGS_KEY,JSON.stringify(customListings));
+  applyFilters();
+  renderAdminListings();
+  showToast(l.featured?'Listing marked as Sponsored.':'Sponsored removed.');
+  try { await db.collection('listings').doc(id).set({featured:!!l.featured},{merge:true}); }
+  catch(e){ console.warn('Firestore featured update failed:', e); }
+}
+
+// Toggle a submitted (community) event's paid-sponsor status.
+async function toggleCommunityFeatured(id){
+  const l=communityEvents.find(x=>x.id===id);
+  if(!l) return;
+  l.featured=!l.featured;
+  if(!l.featured) delete l.featuredUntil;
+  localStorage.setItem('kp_events',JSON.stringify(communityEvents));
+  applyFilters();
+  renderAdminCommunity();
+  showToast(l.featured?'Event marked as Sponsored.':'Sponsored removed.');
+  try { await db.collection('communityEvents').doc(id).set({featured:!!l.featured},{merge:true}); }
+  catch(e){ console.warn('Firestore featured update failed:', e); }
 }
 
 async function changeAdminPw(){
@@ -2360,6 +2450,7 @@ async function notifyEditRequestEmails(listing, editType, details, contact){
 
 document.getElementById('detail-modal').addEventListener('click',function(e){if(e.target===this) closeModal();});
 document.getElementById('org-modal').addEventListener('click',function(e){if(e.target===this) closeOrgModal();});
+(function(){var am=document.getElementById('advertise-modal');if(am)am.addEventListener('click',function(e){if(e.target===this) closeAdvertiseModal();});})();
 (function(){const ty=document.getElementById('thankyou-modal');if(ty)ty.addEventListener('click',function(e){if(e.target===this)closeThankYouModal();});})();
 // Browser back button closes detail modal
 window.addEventListener('popstate',function(){
@@ -2416,7 +2507,7 @@ async function loadVenues(){
 // Reuses each modal's own close button so existing cleanup logic runs.
 // ============================================================
 (function(){
-  var OVERLAYS=['detail-modal','org-modal','thankyou-modal','admin-modal','edit-modal'];
+  var OVERLAYS=['detail-modal','org-modal','advertise-modal','thankyou-modal','admin-modal','edit-modal'];
   var lastFocus=null;
 
   function topOpenOverlay(){
