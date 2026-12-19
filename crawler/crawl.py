@@ -625,9 +625,14 @@ def derive_time_of_day(time_str):
 
 NEIGHBORHOOD_KEYWORDS = {
     # Outlying Knox-area cities first, so a specific city match wins over the
-    # generic "Downtown" default below.
+    # generic "Downtown" default below. Values match the areas-filter option
+    # values in index.html (Pigeon Forge groups under "Sevierville", Alcoa under
+    # "Maryville"), so crawled events in these towns are filterable.
     "Gatlinburg": ["gatlinburg"],
     "Lenoir City": ["lenoir city"],
+    "Sevierville": ["sevierville", "pigeon forge"],
+    "Maryville": ["maryville", "alcoa"],
+    "Oak Ridge": ["oak ridge"],
     "Downtown": [
         "market square", "gay street", "old city", "world's fair", "convention center",
         "civic auditorium", "main street", "summit", "henley", "clinch", "downtown",
@@ -1820,6 +1825,26 @@ TICKETMASTER_CITIES = [
     "Pigeon Forge", "Gatlinburg", "Lenoir City", "Clinton", "Kodak", "Kingston",
 ]
 
+# Venue-city → areas-filter neighborhood value. Keeps crawled outlying-town
+# events filterable (Pigeon Forge groups under "Sevierville", Alcoa under
+# "Maryville", matching the index.html <select id="f-nbhd"> option values).
+AREA_FOR_CITY = {
+    "pigeon forge": "Sevierville", "sevierville": "Sevierville",
+    "gatlinburg": "Gatlinburg", "maryville": "Maryville", "alcoa": "Maryville",
+    "oak ridge": "Oak Ridge", "lenoir city": "Lenoir City",
+}
+
+# WordPress sites running "The Events Calendar" plugin, which exposes a clean,
+# public, structured REST feed at /wp-json/tribe/events/v1/events. One generic
+# crawler (crawl_tribe_site) reads them all; add a town by appending a tuple:
+#   (source_label, base_url, default_area)
+# default_area is the areas-filter value used when a venue has no city. Each
+# entry below was confirmed live to serve that REST route and to allow it in
+# robots.txt. Reconfirm before adding a new one.
+TRIBE_SOURCES = [
+    ("pigeonforgechamber.com", "https://pigeonforgechamber.com", "Sevierville"),
+]
+
 
 def crawl_ticketmaster_thompson_boling(state):
     source = "ticketmaster.com/knoxville"
@@ -2586,6 +2611,99 @@ def write_sitemap(listings=None, path=None):
     return len(urls)
 
 
+# ── Generic "The Events Calendar" (WordPress/Tribe) REST crawler ────────────────
+
+def crawl_tribe_site(source, base_url, default_area, state):
+    """Crawl any WordPress site running "The Events Calendar" via its public
+    REST feed (/wp-json/tribe/events/v1/events). Returns clean structured JSON,
+    so no HTML scraping. Robots-gated; one source failing never affects others
+    (main() wraps it in _run()). Returns the number of new events saved."""
+    print(f"\n── {source} (The Events Calendar) ──")
+    api = base_url.rstrip("/") + "/wp-json/tribe/events/v1/events"
+    if not robots_allowed(api):
+        return 0
+
+    saved = 0
+    seen_hashes = state.get(source, {}).get("hashes", [])
+    _now = datetime.datetime.utcnow()
+    start_date = _now.strftime("%Y-%m-%d")
+    end_date = (_now + datetime.timedelta(days=LOOKAHEAD_DAYS)).strftime("%Y-%m-%d")
+
+    page = 1
+    while page <= 6:  # safety cap: 6 × 50 = 300 events max per site per run
+        url = (f"{api}?per_page=50&page={page}"
+               f"&start_date={start_date}&end_date={end_date}")
+        try:
+            resp = requests.get(url, headers=HEADERS, timeout=25)
+            # Tribe returns 400 once `page` exceeds the available pages.
+            if resp.status_code == 400:
+                break
+            resp.raise_for_status()
+            events = resp.json().get("events", []) or []
+        except Exception as e:
+            print(f"  API error (page {page}): {e}")
+            break
+        if not events:
+            break
+        print(f"  page {page}: {len(events)} events")
+        for ev in events:
+            try:
+                title = (ev.get("title") or "").strip()
+                if not title:
+                    continue
+                raw_start = ev.get("start_date") or ""   # "YYYY-MM-DD HH:MM:SS"
+                date_str = raw_start[:10]
+                time_str = raw_start[11:16]
+                desc = ev.get("description") or ev.get("excerpt") or ""
+                desc = re.sub(r"<[^>]+>", " ", desc)
+                desc = re.sub(r"\s+", " ", desc).strip()
+                venue = ev.get("venue") or {}
+                venue_name = venue.get("venue") or ""
+                city = (venue.get("city") or "").strip()
+                stateprov = (venue.get("stateprovince") or venue.get("state") or "TN").strip()
+                addr = (venue.get("address") or "").strip()
+                city_line = f"{city}, {stateprov}".strip().strip(",").strip() if city else ""
+                location = ", ".join(p for p in [addr, city_line] if p) or f"{default_area}, TN"
+                cost = ev.get("cost") or ""
+                image = ev.get("image")
+                img = (image.get("url") if isinstance(image, dict) else image) or ""
+                url_detail = ev.get("url") or base_url
+
+                chash = content_hash(title + date_str)
+                if chash in seen_hashes:
+                    continue
+                seen_hashes.append(chash)
+
+                evt = build_event(
+                    title=title, date_str=date_str, description=desc,
+                    location=location, venue=venue_name, source=source,
+                    source_url=url_detail, image=img, price_text=cost,
+                    time_str=time_str,
+                )
+                # Force the areas-filter neighborhood by venue city so the event
+                # is filterable (build_event's derive_neighborhood would default
+                # an unrecognized location to "Downtown").
+                evt["neighborhood"] = AREA_FOR_CITY.get(city.lower(), default_area)
+                lat, lng = venue.get("geo_lat"), venue.get("geo_lng")
+                try:
+                    if lat and lng:
+                        evt["lat"], evt["lng"] = float(lat), float(lng)
+                except (TypeError, ValueError):
+                    pass
+                if save_event(evt):
+                    saved += 1
+            except Exception as e:
+                print(f"    event error: {e}")
+
+        if len(events) < 50:
+            break
+        page += 1
+
+    state[source] = {"hashes": seen_hashes[-500:], "lastRun": datetime.datetime.utcnow().isoformat()}
+    print(f"  → {saved} new events saved")
+    return saved
+
+
 # ── Main ───────────────────────────────────────────────────────────────────────
 
 def main():
@@ -2663,6 +2781,10 @@ def main():
     _run("knoxart.org", crawl_kma, state)
     _run("utsports.com/football", crawl_utsports_football, state)
     _run("ticketmaster.com/knoxville", crawl_ticketmaster_thompson_boling, state)
+
+    # Outlying-town "The Events Calendar" REST feeds (Pigeon Forge Chamber, etc.)
+    for _src, _base, _area in TRIBE_SOURCES:
+        _run(_src, crawl_tribe_site, _src, _base, _area, state)
 
     # Mirror upcoming public event submissions (Firestore communityEvents) into
     # the catalog for permanence/SEO. Defensive: never crashes the crawl.
