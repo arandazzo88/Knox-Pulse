@@ -95,6 +95,21 @@ async function handlePost(context) {
       priceOnce: inspect(env.STRIPE_PRICE_ONCE),
     });
   }
+  if (plan === 'diag2') {
+    // Actually attempt a minimal authenticated Stripe call (list 1 price) with
+    // full error capture, to see whether the subrequest returns, throws, or
+    // kills the isolate. Never exposes the key.
+    try {
+      const r = await fetch('https://api.stripe.com/v1/prices?limit=1', {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY.trim()}` },
+      });
+      const t = await r.text().catch(() => '');
+      return json({ build: 'checkout-diag-1', reached: true, status: r.status, bodySnippet: t.slice(0, 300) });
+    } catch (e) {
+      return json({ build: 'checkout-diag-1', reached: false, threw: true, name: (e && e.name) || null, message: String((e && e.message) || e) }, 500);
+    }
+  }
   if (plan !== 'monthly' && plan !== 'once') {
     return json({ error: 'Invalid plan (expected monthly|once).' }, 400);
   }
