@@ -28,6 +28,7 @@ export async function onRequestGet(context) {
   const { env } = context;
   const configured = !!env.STRIPE_SECRET_KEY;
   return json({
+    build: 'checkout-diag-1',
     configured,
     plans: {
       monthly: configured && !!env.STRIPE_PRICE_MONTHLY,
@@ -37,6 +38,20 @@ export async function onRequestGet(context) {
 }
 
 export async function onRequestPost(context) {
+  try {
+    return await handlePost(context);
+  } catch (e) {
+    // Last-resort guard: surface ANY unhandled error as JSON instead of an
+    // opaque Cloudflare "error code: 502" crash page, so we can diagnose it.
+    return json({
+      error: `Checkout failed: ${String((e && e.message) || e)}`,
+      name: (e && e.name) || null,
+      stage: 'handler',
+    }, 502);
+  }
+}
+
+async function handlePost(context) {
   const { request, env } = context;
 
   if (!env.STRIPE_SECRET_KEY) {
