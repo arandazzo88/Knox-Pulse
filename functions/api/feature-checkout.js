@@ -83,14 +83,22 @@ export async function onRequestPost(context) {
     form.set('subscription_data[metadata][docId]', listingId);
   }
 
-  const resp = await fetch(STRIPE_API, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${env.STRIPE_SECRET_KEY.trim()}`,
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: form.toString(),
-  });
+  let resp;
+  try {
+    resp = await fetch(STRIPE_API, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.STRIPE_SECRET_KEY.trim()}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: form.toString(),
+    });
+  } catch (e) {
+    // A malformed secret key (e.g. invalid characters in the value) makes the
+    // Authorization header invalid and fetch() throws before the request is
+    // sent. Surface it as JSON instead of an opaque 502 crash page.
+    return json({ error: `Could not reach Stripe: ${String((e && e.message) || e)}`, stage: 'request' }, 502);
+  }
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok) {
     const msg = (data && data.error && data.error.message) || 'Stripe error.';
