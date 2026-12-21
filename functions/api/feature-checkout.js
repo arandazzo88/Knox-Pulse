@@ -66,6 +66,35 @@ async function handlePost(context) {
   if (!listingId || !/^[A-Za-z0-9_-]{1,200}$/.test(listingId)) {
     return json({ error: 'Missing or invalid listingId.' }, 400);
   }
+  if (plan === 'diag') {
+    // Safe, secret-free inspection of the configured env values, so we can tell
+    // whether a pasted key/price is malformed (bad chars) without calling Stripe
+    // or ever revealing the secret. Reports only length, a non-secret prefix,
+    // and shape checks.
+    const inspect = (v) => {
+      if (v == null) return { present: false };
+      const s = String(v);
+      const bad = [];
+      for (let i = 0; i < s.length; i++) {
+        const c = s.charCodeAt(i);
+        if (c < 0x20 || c > 0x7e) bad.push({ i, code: c });
+      }
+      return {
+        present: true,
+        len: s.length,
+        prefix: s.slice(0, 8),
+        cleanAscii: bad.length === 0,
+        edgeWhitespace: s !== s.trim(),
+        badChars: bad.slice(0, 10),
+      };
+    };
+    return json({
+      build: 'checkout-diag-1',
+      secretKey: inspect(env.STRIPE_SECRET_KEY),
+      priceMonthly: inspect(env.STRIPE_PRICE_MONTHLY),
+      priceOnce: inspect(env.STRIPE_PRICE_ONCE),
+    });
+  }
   if (plan !== 'monthly' && plan !== 'once') {
     return json({ error: 'Invalid plan (expected monthly|once).' }, 400);
   }
