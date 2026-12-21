@@ -127,6 +127,34 @@ async function handlePost(context) {
       return json({ build: 'checkout-diag-1', reached: false, threw: true, name: (e && e.name) || null, message: String((e && e.message) || e) }, 500);
     }
   }
+  if (plan === 'diag4') {
+    try {
+      const form = new URLSearchParams();
+      form.set('mode', 'payment');
+      form.set('line_items[0][price]', 'price_1Up8S2CA1IWAmMDAmVNzXJU6');
+      form.set('line_items[0][quantity]', '1');
+      form.set('success_url', 'https://www.theknoxpulse.com/?featured=success');
+      form.set('cancel_url', 'https://www.theknoxpulse.com/?featured=cancel');
+      form.set('client_reference_id', 'diag4');
+      form.set('metadata[collection]', 'listings');
+      form.set('metadata[docId]', 'diag4');
+      form.set('metadata[plan]', 'once');
+      let resp;
+      try {
+        resp = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY.trim()}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: form.toString(),
+        });
+      } catch (e) {
+        return json({ build: 'checkout-diag-1', stage: 'fetch-threw', name: (e && e.name) || null, message: String((e && e.message) || e) }, 500);
+      }
+      const data = await resp.json().catch(() => ({}));
+      return json({ build: 'checkout-diag-1', reached: true, status: resp.status, ok: resp.ok, hasUrl: !!data.url, urlHost: data.url ? new URL(data.url).host : null, errMsg: data.error && data.error.message || null });
+    } catch (e) {
+      return json({ build: 'checkout-diag-1', stage: 'outer', message: String((e && e.message) || e) }, 500);
+    }
+  }
   if (plan !== 'monthly' && plan !== 'once') {
     return json({ error: 'Invalid plan (expected monthly|once).' }, 400);
   }
