@@ -13,6 +13,7 @@
  *   STRIPE_SECRET_KEY       — Stripe secret key (sk_live_... / sk_test_... / rk_...)
  *   STRIPE_PRICE_MONTHLY    — a recurring Price id (price_...) for the monthly plan
  *   STRIPE_PRICE_ONCE       — a one-time Price id (price_...) for the 30-day plan
+ *   (Env var changes take effect only on a NEW Cloudflare deploy.)
  * If STRIPE_SECRET_KEY is absent the endpoint reports payments aren't set up so
  * the UI can say so instead of failing. Each plan is offered only if its price
  * id is configured.
