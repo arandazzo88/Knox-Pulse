@@ -55,7 +55,7 @@ export async function onRequestPost(context) {
     return json({ error: 'Invalid plan (expected monthly|once).' }, 400);
   }
 
-  const priceId = plan === 'monthly' ? env.STRIPE_PRICE_MONTHLY : env.STRIPE_PRICE_ONCE;
+  const priceId = ((plan === 'monthly' ? env.STRIPE_PRICE_MONTHLY : env.STRIPE_PRICE_ONCE) || '').trim();
   if (!priceId) {
     return json({ error: `The ${plan} plan isn't configured.`, configured: false }, 503);
   }
@@ -86,7 +86,7 @@ export async function onRequestPost(context) {
   const resp = await fetch(STRIPE_API, {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
+      Authorization: `Bearer ${env.STRIPE_SECRET_KEY.trim()}`,
       'Content-Type': 'application/x-www-form-urlencoded',
     },
     body: form.toString(),

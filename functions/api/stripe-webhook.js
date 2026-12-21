@@ -31,7 +31,7 @@ export async function onRequestPost(context) {
 
   const raw = await request.text();
   const sig = request.headers.get('stripe-signature') || '';
-  const ok = await verifyStripeSignature(raw, sig, env.STRIPE_WEBHOOK_SECRET);
+  const ok = await verifyStripeSignature(raw, sig, env.STRIPE_WEBHOOK_SECRET.trim());
   if (!ok) return json({ error: 'Invalid signature.' }, 400);
 
   let event;
