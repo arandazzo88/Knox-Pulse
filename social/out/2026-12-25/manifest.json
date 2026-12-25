@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-12-25T12:26:11.993128-05:00",
+  "date": "2026-12-25",
+  "timezone": "America/New_York",
+  "day_type": "weekday",
+  "items": [
+    {
+      "date": "2026-12-25",
+      "time": "12:00",
+      "network_type": "post",
+      "image_url": "https://www.theknoxpulse.com/social/out/2026-12-25/roundup.png",
+      "caption": "Your Knoxville week ahead 🎶\n\nToday: Die Hard on Christmas Day at Central Cinema · 4 PM\nTomorrow: Edward Scissorhands at Central Cinema · 7:30 PM\nSun: Edward Scissorhands (Sunday Matinee) at Central Cinema · 4 PM\nWed: DJ RedHawk Two-Step Social at Country Road · 7 PM at Country Road Knoxville\nToday: \"Where's Waldo\" Scavenger Hunt · 10 AM @downtownknox\nToday: $3 Beers & $1.50 Tacos Daily · 3 PM @balterbeerworks\nToday: Live Music & Craft Beer · 7 PM @barleysknoxville\nTomorrow: Market Square Farmers Market · 9 AM @nourishmarkets\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
+      "title": "This week in Knoxville",
+      "event_ids": [
+        "import_die_hard_on_christmas_day_at_central_cinema_20261225_cal",
+        "import_edward_scissorhands_at_central_cinema_20261226_cal",
+        "import_edward_scissorhands_sunday_matinee_at_central_cinema_20261227_cal",
+        "import_dj_redhawk_two_step_social_at_country_road_20261230_cal",
+        "import_found_waldo_knox_scavenger_hunt_20260701",
+        "balter-happy-hour",
+        "barleys-taproom",
+        "market-sq"
+      ],
+      "file": "roundup.png"
+    },
+    {
+      "date": "2026-12-25",
+      "time": "11:30",
+      "network_type": "story",
+      "image_url": "https://www.theknoxpulse.com/social/out/2026-12-25/story-1.png",
+      "caption": "On deck in Knoxville 🎶\n\nTomorrow: Saturday Morning Run · 7 AM\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
+      "title": "Saturday Morning Run",
+      "event_ids": [
+        "knoxville-track-club"
+      ],
+      "file": "story-1.png"
+    },
+    {
+      "date": "2026-12-25",
+      "time": "15:00",
+      "network_type": "story",
+      "image_url": "https://www.theknoxpulse.com/social/out/2026-12-25/story-2.png",
+      "caption": "On deck in Knoxville 🎶\n\nTomorrow: Third Creek Greenway parkrun · 8 AM\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
+      "title": "Third Creek Greenway parkrun",
+      "event_ids": [
+        "third-creek-greenway-parkrun-sat-third-creek-greenway"
+      ],
+      "file": "story-2.png"
+    },
+    {
+      "date": "2026-12-25",
+      "time": "19:00",
+      "network_type": "story",
+      "image_url": "https://www.theknoxpulse.com/social/out/2026-12-25/story-3.png",
+      "caption": "On deck in Knoxville 🎶\n\nTomorrow: Oak Ridge Farmers' Market · 8 AM at Historic Jackson Square\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
+      "title": "Oak Ridge Farmers' Market",
+      "event_ids": [
+        "oak-ridge-farmers-market"
+      ],
+      "file": "story-3.png"
+    }
+  ]
+}

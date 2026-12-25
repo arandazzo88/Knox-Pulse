@@ -1,0 +1,39 @@
+{
+  "generated_at": "2026-12-25T12:26:13.916193-05:00",
+  "date": "2026-12-27",
+  "timezone": "America/New_York",
+  "day_type": "sun",
+  "items": [
+    {
+      "date": "2026-12-27",
+      "time": "11:00",
+      "network_type": "post",
+      "image_url": "https://www.theknoxpulse.com/social/out/2026-12-27/roundup.png",
+      "caption": "Your Knoxville weekend 🎶\n\nToday: Edward Scissorhands (Sunday Matinee) at Central Cinema · 4 PM\nWed: DJ RedHawk Two-Step Social at Country Road · 7 PM at Country Road Knoxville\nSat: The Dinner Detective Murder Mystery Dinner Show · 6 PM at Hilton Knoxville Hotel\nSat: Russell Walker Band at Boyd's Jig & Reel · 9 PM\nToday: \"Where's Waldo\" Scavenger Hunt · 10 AM @downtownknox\nToday: $33 Sunday Seafood Brunch Buffet · 10:30 AM @chesapeakes\nToday: Live Music & Craft Beer · 7 PM @barleysknoxville\nTomorrow: $1 Off All Drafts All Day Monday · 11 AM @trailheadbeer\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
+      "title": "This weekend in Knoxville",
+      "event_ids": [
+        "import_edward_scissorhands_sunday_matinee_at_central_cinema_20261227_cal",
+        "import_dj_redhawk_two_step_social_at_country_road_20261230_cal",
+        "NWUbhcy8KkTkfdwk6bVx",
+        "import_russell_walker_band_at_boyd_s_jig_reel_20270102_cal",
+        "import_found_waldo_knox_scavenger_hunt_20260701",
+        "chesapeakes-sunday-brunch",
+        "barleys-taproom",
+        "trailhead-happy-hour"
+      ],
+      "file": "roundup.png"
+    },
+    {
+      "date": "2026-12-27",
+      "time": "10:30",
+      "network_type": "story",
+      "image_url": "https://www.theknoxpulse.com/social/out/2026-12-27/story-1.png",
+      "caption": "On deck in Knoxville 🎶\n\nTomorrow: Early Bird Run Club · 6 AM at Market Square Stage\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
+      "title": "Early Bird Run Club",
+      "event_ids": [
+        "early-bird-run-club-mon-market-square-stage"
+      ],
+      "file": "story-1.png"
+    }
+  ]
+}
