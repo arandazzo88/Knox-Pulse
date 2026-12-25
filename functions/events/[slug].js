@@ -194,6 +194,20 @@ function defaultEndDate(startDate) {
   return `${datePart}T${String(eh).padStart(2, '0')}:${String(em).padStart(2, '0')}`;
 }
 
+/**
+ * Lowest numeric price as a bare schema.org-valid string ("25", "12.5", "0"),
+ * or null when no price can be determined (so offers is omitted entirely).
+ */
+function offerPrice(listing, isFree) {
+  if (isFree) return '0';
+  const nums = String(listing.price || '').replace(/[,$]/g, '').match(/\d+(?:\.\d+)?/g);
+  if (nums && nums.length) return String(Math.min(...nums.map(Number)));
+  if (listing.costScale === '$') return '5';
+  if (listing.costScale === '$$') return '15';
+  if (listing.costScale === '$$$') return '40';
+  return null;
+}
+
 function buildEventLd(listing, pageUrl) {
   const startDate = getNextOccurrenceDate(listing);
   // schema.org/Event requires startDate. Listings with no determinable
@@ -202,11 +216,15 @@ function buildEventLd(listing, pageUrl) {
   // Event — doing so triggers Google's "Missing field startDate" error.
   if (!startDate) return null;
   const endDate = getEndDate(listing, startDate) || defaultEndDate(startDate);
-  const isFree = listing.costScale === 'Free' || !listing.costScale;
-  const priceText = listing.price || (isFree ? '0' : null);
-  const offers = priceText !== null ? {
+  const isFree = listing.costScale === 'Free' || /free|no cover/i.test(listing.price || '');
+  // schema.org/Offer requires price to be a bare number — "$25", "$10–$15",
+  // "See website" etc. all trigger Google's "Invalid price format" warning.
+  // Parse the lowest numeric value as the "from" price; omit offers when the
+  // price is genuinely unknown rather than emit an invalid string.
+  const price = offerPrice(listing, isFree);
+  const offers = price !== null ? {
     '@type': 'Offer',
-    price: (priceText === 'Free' || priceText === '0') ? '0' : priceText,
+    price,
     priceCurrency: 'USD',
     availability: 'https://schema.org/InStock',
     url: pageUrl,
