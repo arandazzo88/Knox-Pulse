@@ -2496,7 +2496,7 @@ SITEMAP_FILE = os.environ.get(
 
 # Fixed collection routes (Package 2) — keep in sync with page.js COLLECTIONS.
 COLLECTION_ROUTES = [
-    "/this-weekend", "/tonight", "/free",
+    "/this-weekend", "/today", "/tonight", "/free",
     "/live-music", "/date-night", "/with-kids",
 ]
 NEIGHBORHOOD_MIN_LISTINGS = 3  # functions/neighborhoods/[slug].js

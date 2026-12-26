@@ -265,6 +265,19 @@ h1{font-family:'Poppins',sans-serif;font-size:2rem;line-height:1.15;letter-spaci
   border:none;border-radius:var(--radius-sm);padding:11px 18px;font-weight:700;font-size:.9rem;cursor:pointer;font-family:inherit;}
 .btn.secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--border);}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px;}
+/* ── AUTO WRITE-UP / TOP PICKS DIGEST ── */
+.digest{background:var(--surface-2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:var(--radius);padding:16px 18px 10px;margin:0 0 20px;}
+.digest .digest-sum{font-size:1rem;color:var(--text);margin:0 0 12px;}
+.digest .picks{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:12px;}
+.digest .pick{border-top:1px solid var(--border);padding-top:11px;}
+.digest .pick:first-child{border-top:none;padding-top:0;}
+.digest .pick-title{font-family:'Poppins',sans-serif;font-weight:700;font-size:1.02rem;color:var(--text);text-decoration:none;}
+.digest .pick-title:hover{color:var(--accent);}
+.digest .pick-sponsored{display:inline-block;margin-left:8px;background:var(--yellow);color:#111;border-radius:999px;padding:1px 9px;font-family:'Poppins',sans-serif;font-weight:800;font-size:.62rem;text-transform:uppercase;letter-spacing:.04em;vertical-align:middle;}
+.digest .pick-meta{color:var(--accent);font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;margin:3px 0 0;}
+.digest .pick-desc{color:var(--text-2);font-size:.88rem;margin:4px 0 0;}
+.digest .digest-hi{color:var(--text-2);font-size:.86rem;margin:10px 0 2px;}
+.digest .digest-hi a{color:var(--text);font-weight:600;}
 /* ── EMAIL SIGNUP (Kit via /api/subscribe) — copied from index.html ── */
 .kp-signup{background:var(--surface-2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:var(--radius);padding:16px 18px;margin:28px 0 16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;}
 .kp-signup .kp-copy{flex:1 1 260px;min-width:0;}
@@ -326,6 +339,7 @@ async function kpSubscribe(ev, form){
 // Fixed collection routes, for the in-page nav row.
 const COLLECTIONS = [
   { path: '/this-weekend', label: 'This weekend' },
+  { path: '/today', label: 'Today' },
   { path: '/tonight', label: 'Tonight' },
   { path: '/free', label: 'Free' },
   { path: '/live-music', label: 'Live music' },
@@ -377,18 +391,140 @@ function topbar() {
   </div></header>`;
 }
 
+/** Human "when" label for a listing (venue → open status; else next occ). */
+function whenLabel(l, todayISO, occFor) {
+  if (l.eventType === 'venue') {
+    return l.startTime ? `Opens ${formatTime(l.startTime)}` : 'Open daily';
+  }
+  const occ = occFor ? occFor(l) : getNextOccurrenceDate(l);
+  const { date, time } = formatOccurrence(occ, todayISO);
+  return [date, time].filter(Boolean).join(' · ');
+}
+
+// ── Auto-generated write-up (digest) ────────────────────────────────────────
+// A short, self-refreshing editorial block for the time-based collection pages.
+// It is rebuilt from the live listings on every request, so it never goes
+// stale and needs no scheduled job. Sponsored (featured) events are always
+// pinned to the top of the picks and carry a visible "Sponsored" label.
+
+/**
+ * Featured/sponsored test — mirrors assets/app.js isFeatured(): a listing is
+ * featured when `featured` is truthy and any `featuredUntil` date (YYYY-MM-DD)
+ * has not passed. NOTE: this reads the flag off the listing record, so for a
+ * Stripe-paid sponsorship to appear here the `featured`/`featuredUntil` fields
+ * must be present in data/listings.json for that listing.
+ */
+export function isFeatured(l, todayISO) {
+  if (!l || !l.featured) return false;
+  if (l.featuredUntil && String(l.featuredUntil) < todayISO) return false;
+  return true;
+}
+
+/** Collapse whitespace and truncate to ~n chars on a word boundary. */
+function clip(s, n) {
+  s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  if (s.length <= n) return s;
+  const cut = s.slice(0, n);
+  const sp = cut.lastIndexOf(' ');
+  return (sp > 40 ? cut.slice(0, sp) : cut).replace(/[\s,;:.–-]+$/, '') + '…';
+}
+
+const DIGEST_FREE = l => l.costScale === 'Free';
+const DIGEST_FAMILY = l => l.category === 'Family & Kids' || !!l.strollerFriendly;
+const DIGEST_MUSIC = l => l.category === 'Live Music';
+
+/**
+ * Choose up to `max` top picks. Sponsored events come first (always), then a
+ * spread across distinct categories, richest first (description + image).
+ */
+function selectPicks(listings, todayISO, max) {
+  const picks = [];
+  const add = l => { if (picks.length < max && !picks.includes(l)) picks.push(l); };
+
+  // 1) Sponsored first, always.
+  for (const l of listings) if (isFeatured(l, todayISO)) add(l);
+
+  // 2) Spread across distinct categories, richest content first.
+  const rest = listings.filter(l => !isFeatured(l, todayISO));
+  const score = l => (l.description ? 2 : 0) + (l.image ? 1 : 0);
+  const ranked = [...rest].sort((a, b) => score(b) - score(a));
+  const seenCat = new Set();
+  for (const l of ranked) {
+    if (picks.length >= max) break;
+    const c = l.category || '';
+    if (seenCat.has(c)) continue;
+    seenCat.add(c); add(l);
+  }
+  // 3) Backfill (ignore category spread) if still short.
+  for (const l of ranked) { if (picks.length >= max) break; add(l); }
+  return picks;
+}
+
+/**
+ * Build the auto write-up for a time-based collection page. Returns '' when
+ * there are no listings. `scopeLabel` is a natural phrase ("this weekend",
+ * "today", "tonight") woven into the summary and highlight lines.
+ */
+export function renderDigest(listings, todayISO, occFor, scopeLabel, activePath) {
+  if (!Array.isArray(listings) || !listings.length) return '';
+  const scope = scopeLabel || 'coming up';
+
+  // Dynamic summary: count + top 3 categories by frequency.
+  const counts = {};
+  for (const l of listings) {
+    const c = (l.category || '').trim();
+    if (c) counts[c] = (counts[c] || 0) + 1;
+  }
+  const topCats = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+  let catsPhrase = '';
+  if (topCats.length === 1) catsPhrase = `, including ${topCats[0].toLowerCase()}`;
+  else if (topCats.length > 1) {
+    const last = topCats[topCats.length - 1].toLowerCase();
+    const head = topCats.slice(0, -1).map(c => c.toLowerCase()).join(', ');
+    catsPhrase = `, from ${head} to ${last}`;
+  }
+  const n = listings.length;
+  const summary = `There ${n === 1 ? 'is' : 'are'} <strong>${n}</strong> ${n === 1 ? 'thing' : 'things'} to do in Knoxville ${esc(scope)}${esc(catsPhrase)}. Here are our top picks, refreshed automatically as new events are added.`;
+
+  // Top picks (sponsored pinned first, labeled).
+  const picks = selectPicks(listings, todayISO, 4);
+  const picksHtml = picks.map(l => {
+    const when = whenLabel(l, todayISO, occFor);
+    const venue = venueOf(l);
+    const meta = [when, venue].filter(Boolean).join(' · ');
+    const badge = isFeatured(l, todayISO) ? ' <span class="pick-sponsored">✦ Sponsored</span>' : '';
+    const desc = l.description ? `<p class="pick-desc">${esc(clip(l.description, 160))}</p>` : '';
+    return `<li class="pick">
+      <a class="pick-title" href="/events/${slugFor(l)}">${esc(l.title)}</a>${badge}
+      ${meta ? `<div class="pick-meta">${esc(meta)}</div>` : ''}
+      ${desc}
+    </li>`;
+  }).join('');
+
+  // Highlight links (skip the one matching the current page).
+  const hi = [];
+  const push = (pred, path, label) => {
+    if (path === activePath) return;
+    const c = listings.filter(pred).length;
+    if (c) hi.push(`<a href="${path}">${c} ${label}</a>`);
+  };
+  push(DIGEST_FREE, '/free', 'free');
+  push(DIGEST_FAMILY, '/with-kids', 'family-friendly');
+  push(DIGEST_MUSIC, '/live-music', 'live music');
+  const hiHtml = hi.length ? `<p class="digest-hi">Also ${esc(scope)}: ${hi.join(' · ')}.</p>` : '';
+
+  return `<section class="digest" aria-label="Top picks">
+    <p class="digest-sum">${summary}</p>
+    <ol class="picks">${picksHtml}</ol>
+    ${hiHtml}
+  </section>`;
+}
+
 function listRow(l, todayISO, occFor) {
   const venue = venueOf(l);
   const sub = [venue, l.neighborhood].filter(Boolean).join(' · ');
   const price = priceDisplay(l);
-  let when;
-  if (l.eventType === 'venue') {
-    when = l.startTime ? `Opens ${formatTime(l.startTime)}` : 'Open daily';
-  } else {
-    const occ = occFor ? occFor(l) : getNextOccurrenceDate(l);
-    const { date, time } = formatOccurrence(occ, todayISO);
-    when = [date, time].filter(Boolean).join(' · ');
-  }
+  const when = whenLabel(l, todayISO, occFor);
   const tags = [
     l.category ? `<span class="tag cat">${esc(l.category)}</span>` : '',
     price ? `<span class="tag">${esc(price)}</span>` : '',
@@ -429,9 +565,14 @@ export function renderCollectionPage(opts) {
   const {
     title, description, intro, canonicalPath, activePath,
     source, listings = [], image, metaHtml = '', occFor, badgeHtml = '',
+    digest = false, scopeLabel = '',
   } = opts;
   const canonical = `${SITE}${canonicalPath}`;
   const todayISO = etParts().iso;
+
+  const digestHtml = digest
+    ? renderDigest(listings, todayISO, occFor, scopeLabel, activePath)
+    : '';
 
   const count = listings.length;
   const listHtml = count
@@ -450,10 +591,11 @@ ${topbar()}
   ${collNav(activePath)}
   ${metaHtml}
   ${intro ? `<p class="intro">${esc(intro)}</p>` : ''}
+  ${digestHtml}
   ${listHtml}
   ${signupHtml(source)}
   <div class="foot">
-    <p><a href="/">← All Knoxville events</a> · <a href="/this-weekend">This weekend</a> · <a href="/tonight">Tonight</a></p>
+    <p><a href="/">← All Knoxville events</a> · <a href="/this-weekend">This weekend</a> · <a href="/today">Today</a> · <a href="/tonight">Tonight</a></p>
     <p>Knox Pulse — your guide to Knoxville's rhythm.</p>
   </div>
 </main>

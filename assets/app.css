@@ -344,6 +344,9 @@ main { padding: 14px; }
 #site-footer .footer-ig{display:flex;align-items:center;gap:8px;color:var(--text);text-decoration:none;font-size:.9rem;}
 #site-footer .footer-ig:hover{color:var(--orange);}
 #site-footer .footer-ig svg{width:20px;height:20px;fill:currentColor;}
+#site-footer .footer-browse{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;max-width:620px;}
+#site-footer .footer-browse a{color:var(--muted);font-size:.8rem;text-decoration:none;}
+#site-footer .footer-browse a:hover{color:var(--orange);}
 #site-footer .footer-links{display:flex;gap:16px;align-items:center;}
 #site-footer .footer-links a,#site-footer .footer-links button{color:var(--muted);font-size:.8rem;background:none;border:none;cursor:pointer;padding:0;text-decoration:none;}
 #site-footer .footer-links a:hover,#site-footer .footer-links button:hover{color:var(--text);}
