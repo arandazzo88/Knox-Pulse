@@ -16,6 +16,20 @@ try {
 }
 
 // ============================================================
+// ANALYTICS — GA4 event tracking (via the Google tag GTM loads, G-T313LC3KV6)
+// kpTrack sends a GA4 event straight to the on-page gtag() the GTM "Google tag"
+// installs, so no extra GTM triggers/tags are needed. Fire-and-forget; never
+// throws into the caller.
+// ============================================================
+function kpTrack(name, params){
+  try{
+    window.dataLayer = window.dataLayer || [];
+    if(typeof window.gtag === 'function'){ window.gtag('event', name, params || {}); }
+    else { window.dataLayer.push(Object.assign({event:name}, params || {})); }
+  }catch(e){ /* analytics must never break the UI */ }
+}
+
+// ============================================================
 // DATA — loaded asynchronously from /data/listings.json
 // ============================================================
 // Listings + events are loaded at runtime from /data/listings.json
@@ -292,6 +306,7 @@ function haversine(lat1,lng1,lat2,lng2){
 function addToCalendar(id){
   const l=allListings().find(x=>x.id===id);
   if(!l) return;
+  kpTrack('add_to_calendar',{item_id:l.id, item_name:l.title, item_category:l.category});
   const pad=n=>String(n).padStart(2,'0');
   function icsDate(dateStr,timeStr){
     const d=new Date((dateStr||todayStr())+'T'+(timeStr||'09:00')+':00');
@@ -986,6 +1001,7 @@ function openDetail(id){
   if(!l) return;
   currentListing=l;
   selectedStar=0;
+  kpTrack('view_item',{item_id:l.id, item_name:l.title, item_category:l.category, neighborhood:l.neighborhood});
 
   const photos=localPhotos[id]||[];
   const imgArea=document.getElementById('modal-img-area');
@@ -1019,12 +1035,12 @@ function openDetail(id){
   else{venueEl.textContent='';venueEl.style.display='none';}
 
   const locEl=document.getElementById('modal-loc');
-  locEl.innerHTML=`📍 <a href="${esc(directionsUrl(l))}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">${esc(l.location)}</a>`;
+  locEl.innerHTML=`📍 <a href="${esc(directionsUrl(l))}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px;" onclick="kpTrack('listing_link_click',{link_type:'directions',item_id:'${l.id}'})">${esc(l.location)}</a>`;
 
   // Quick actions: Add to Calendar + a link to the full server-rendered page
   document.getElementById('modal-quick-actions').innerHTML=`
     <button class="modal-util-btn" onclick="addToCalendar('${l.id}')">📅 Add to Calendar</button>
-    <a class="modal-util-btn" href="${eventPath(l)}" style="text-decoration:none;">🔗 Open full page</a>
+    <a class="modal-util-btn" href="${eventPath(l)}" style="text-decoration:none;" onclick="kpTrack('listing_link_click',{link_type:'full_page',item_id:'${l.id}'})">🔗 Open full page</a>
   `;
 
   // Paid "Feature this listing" CTA — any listing, shown only when payments are
@@ -1060,7 +1076,7 @@ function openDetail(id){
   const contactEl=document.getElementById('modal-contact');
   const links=[];
   if(l.phone) links.push(`<a href="tel:${esc(l.phone.replace(/[^\d+]/g,''))}" style="color:var(--orange);text-decoration:none;font-size:.85rem;">📞 ${esc(l.phone)}</a>`);
-  if(l.website){ const _wsafe=/^https?:\/\//i.test(l.website)?l.website:('https://'+l.website.replace(/^\/+/,'')); links.push(`<a href="${esc(_wsafe)}" target="_blank" rel="noopener" style="color:var(--orange);text-decoration:none;font-size:.85rem;">🌐 ${esc(l.website.replace(/^https?:\/\//,''))}</a>`); }
+  if(l.website){ const _wsafe=/^https?:\/\//i.test(l.website)?l.website:('https://'+l.website.replace(/^\/+/,'')); links.push(`<a href="${esc(_wsafe)}" target="_blank" rel="noopener" style="color:var(--orange);text-decoration:none;font-size:.85rem;" onclick="kpTrack('listing_link_click',{link_type:'website',item_id:'${l.id}'})">🌐 ${esc(l.website.replace(/^https?:\/\//,''))}</a>`); }
   if(l.email) links.push(`<a href="mailto:${esc(l.email)}" style="color:var(--orange);text-decoration:none;font-size:.85rem;">✉️ ${esc(l.email)}</a>`);
   if(l.instagram) links.push(`<a href="https://instagram.com/${esc(String(l.instagram).replace(/[^A-Za-z0-9._]/g,''))}" target="_blank" rel="noopener" style="color:var(--orange);text-decoration:none;font-size:.85rem;display:flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>@${esc(l.instagram)}</a>`);
   contactEl.innerHTML=links.join('');
@@ -1449,6 +1465,7 @@ async function efHandlePublicSubmit(){
   delete event.id;
   communityEvents.push({...event,id});
   localStorage.setItem('kp_events',JSON.stringify(communityEvents));
+  kpTrack('event_submission',{item_id:id, item_name:data.title, item_category:data.category, neighborhood:data.neighborhood});
   closeOrgModal();
   applyFilters();
   showToast('Event submitted! 🎉');
@@ -1537,6 +1554,7 @@ async function maybeOfferFeature(eventId){
 async function startFeatureCheckout(plan, id){
   const listingId = id || _tyFeatureId;
   if(!listingId){ showToast('Pick a listing first.'); return; }
+  kpTrack('begin_checkout',{item_id:listingId, plan:plan, currency:'USD', value:(plan==='monthly'?25:35)});
   try{
     const r=await fetch('/api/feature-checkout',{
       method:'POST', headers:{'Content-Type':'application/json'}, credentials:'same-origin',
@@ -1585,6 +1603,7 @@ function closeThankYouModal(){
 }
 
 function thankYouShare(){
+  kpTrack('share',{method:navigator.share?'native':'copy_link', item_id:_tyFeatureId, content_type:'submitted_event'});
   if(navigator.share){
     navigator.share({ title:_tyShareTitle, url:_tyShareUrl }).catch(()=>{});
   } else {
@@ -1786,6 +1805,7 @@ function buildShareRow(listing){
 function nativeShare(id){
   const l=allListings().find(x=>x.id===id);
   if(!l) return;
+  kpTrack('share',{method:navigator.share?'native':'copy_link', item_id:l.id, item_name:l.title, content_type:'listing'});
   const url=window.location.origin+eventPath(l);
   if(navigator.share){
     navigator.share({title:l.title,text:l.description,url}).catch(()=>{});

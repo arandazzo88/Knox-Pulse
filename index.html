@@ -177,6 +177,8 @@ new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','GTM-5MW9432G');</script>
+<!-- gtag() shim: lets the site send GA4 events to the Google tag (G-T313LC3KV6) that GTM loads -->
+<script>window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};</script>
 <style>
 /* ── EMAIL SIGNUP (Kit via /api/subscribe) ── */
 .kp-signup{background:var(--surface-2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;}
@@ -838,7 +840,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-<script src="/assets/app.js?v=5d80e47e"></script>
+<script src="/assets/app.js?v=93c616f0"></script>
 
 <!-- ADMIN MODAL -->
 <div class="modal-overlay" id="admin-modal">
@@ -1003,7 +1005,7 @@ async function kpSubscribe(ev, form){
       form.style.display='none';
       msg.textContent='You\u2019re in! Check your inbox to confirm, then look for us Thursday morning.';
       try{ localStorage.setItem('kp_subscribed','1'); }catch(e){}
-      try{ (window.dataLayer=window.dataLayer||[]).push({event:'newsletter_signup',signup_source:box.dataset.source||''}); }catch(e){}
+      try{ window.gtag('event','newsletter_signup',{signup_source:box.dataset.source||''}); }catch(e){}
     }else{
       msg.textContent = d.error==='invalid_email' ? 'Please enter a valid email address.' : 'Something went wrong. Please try again in a minute.';
       msg.classList.add('err'); btn.disabled=false;
