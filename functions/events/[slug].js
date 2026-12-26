@@ -60,6 +60,10 @@ export async function onRequest(context) {
         'Content-Type': 'text/calendar; charset=utf-8',
         'Content-Disposition': `attachment; filename="${icsFileName(listing)}.ics"`,
         'Cache-Control': 'public, max-age=300, s-maxage=3600',
+        // .ics is a download, not an indexable page. Keep it out of search
+        // indexes so these ~1-per-event URLs don't pile up in Search Console's
+        // "Crawled - currently not indexed" bucket and waste crawl budget.
+        'X-Robots-Tag': 'noindex',
       },
     });
   }
@@ -264,7 +268,40 @@ function buildEventLd(listing, pageUrl) {
   };
 }
 
-// ── "More this weekend" — up to 6 other upcoming events ────────────────────────
+// ── Neighborhood / venue hub links ────────────────────────────────────────────
+// The /neighborhoods/<slug> and /venues/<slug> hub pages only exist once a
+// neighborhood has >=3 listings (venue >=2) — the same thresholds those routes
+// enforce. We link an event page to its hubs ONLY when the hub exists, so every
+// qualifying hub gets inbound internal links from its member events (otherwise
+// those pages are orphaned — reachable only via the sitemap) without ever
+// linking to a slug that would 404.
+
+/** kebab-case a neighborhood / venue name (same rules as _shared/page.js). */
+function slugifyName(s) {
+  return String(s == null ? '' : s)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** { nbhd: slug|null, venue: slug|null } — slugs of hubs that actually exist. */
+function hubSlugs(listing, listings) {
+  const nbName = (listing.neighborhood || '').trim();
+  const vName = (listing.venueName || '').trim();
+  const nbSlug = slugifyName(nbName);
+  const vSlug = slugifyName(vName);
+  let nbCount = 0, vCount = 0;
+  for (const l of listings) {
+    if (nbName && (l.neighborhood || '').trim() === nbName) nbCount++;
+    if (vName && (l.venueName || '').trim() === vName) vCount++;
+  }
+  return {
+    nbhd: nbName && nbCount >= 3 ? nbSlug : null,
+    venue: vName && vCount >= 2 ? vSlug : null,
+  };
+}
+
+// ── "More upcoming events" — up to 6 other upcoming events ──────────────────────
 
 function moreUpcoming(listing, listings, limit = 6) {
   const out = [];
@@ -299,6 +336,8 @@ a{color:var(--accent);}
 h1{font-family:'Poppins',sans-serif;font-size:2rem;line-height:1.15;letter-spacing:-.02em;margin:22px 0 6px;}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px;}
 .chip{background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:4px 11px;font-size:.72rem;color:var(--text-2);}
+a.chip{text-decoration:none;}
+a.chip:hover{border-color:var(--accent);color:var(--text);}
 .chip-cat{background:var(--accent);color:#fff;border-color:transparent;font-weight:700;}
 .meta p{margin:6px 0;font-size:.95rem;}
 .meta .label{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:1px;}
@@ -440,18 +479,28 @@ function renderEventPage(listing, listings, canonical) {
     ? `<img class="hero-img" src="${esc(listing.image)}" alt="${esc(listing.title)}"/>`
     : `<div class="hero-ph">${esc(listing.emoji || '📍')}</div>`;
 
+  const hub = hubSlugs(listing, listings);
+  const nbhdChip = listing.neighborhood
+    ? (hub.nbhd
+      ? `<a class="chip" href="/neighborhoods/${hub.nbhd}">📍 ${esc(listing.neighborhood)}</a>`
+      : `<span class="chip">📍 ${esc(listing.neighborhood)}</span>`)
+    : '';
   const chips = [
     `<span class="chip chip-cat">${esc(listing.category)}</span>`,
     listing.indoorOutdoor ? `<span class="chip">${esc(listing.indoorOutdoor)}</span>` : '',
     listing.ageRestrictions ? `<span class="chip">${esc(listing.ageRestrictions)}</span>` : '',
-    listing.neighborhood ? `<span class="chip">📍 ${esc(listing.neighborhood)}</span>` : '',
+    nbhdChip,
     listing.underground ? `<span class="chip">🔒 Underground</span>` : '',
   ].filter(Boolean).join('');
 
   const metaRows = [];
   if (date) metaRows.push(`<p><span class="label">Next occurrence</span>🗓 ${esc(date)}${time ? ` · ${esc(time)}` : ''}</p>`);
   if (price) metaRows.push(`<p><span class="label">Price</span>💰 ${esc(price)}</p>`);
-  if (venue) metaRows.push(`<p><span class="label">Venue</span>🏠 ${esc(venue)}</p>`);
+  if (venue) {
+    metaRows.push(hub.venue
+      ? `<p><span class="label">Venue</span>🏠 <a href="/venues/${hub.venue}">${esc(venue)}</a></p>`
+      : `<p><span class="label">Venue</span>🏠 ${esc(venue)}</p>`);
+  }
   if (listing.location) {
     metaRows.push(`<p><span class="label">Address</span>📍 <a href="${esc(mapsUrl(listing))}" target="_blank" rel="noopener">${esc(listing.location)}</a></p>`);
   }
@@ -478,16 +527,21 @@ ${heroHtml}
   <h1>${esc(listing.title)}</h1>
   <div class="chips">${chips}</div>
   <div class="actions">
-    <a class="btn" href="/events/${esc(slug)}.ics">📅 Add to calendar</a>
+    <a class="btn" href="/events/${esc(slug)}.ics" rel="nofollow">📅 Add to calendar</a>
     <button class="btn secondary" id="share-btn" onclick="kpShare()">📤 Share</button>
   </div>
   <div class="meta">${metaRows.join('')}</div>
   ${listing.description ? `<p class="desc">${esc(listing.description)}</p>` : ''}
   ${links.length ? `<p class="links">${links.join('')}</p>` : ''}
-  ${moreHtml ? `<h2 class="sec">More this weekend</h2><ul class="more">${moreHtml}</ul>` : ''}
+  ${moreHtml ? `<h2 class="sec">More upcoming events</h2><ul class="more">${moreHtml}</ul>` : ''}
   ${SIGNUP_HTML}
   <div class="foot">
-    <p><a href="/">← All Knoxville events</a> · <a href="/this-weekend">This weekend</a></p>
+    <p>${[
+      hub.nbhd ? `<a href="/neighborhoods/${hub.nbhd}">More in ${esc(listing.neighborhood)}</a>` : '',
+      hub.venue ? `<a href="/venues/${hub.venue}">More at ${esc(venue)}</a>` : '',
+      `<a href="/this-weekend">This weekend in Knoxville</a>`,
+      `<a href="/">All Knoxville events</a>`,
+    ].filter(Boolean).join(' · ')}</p>
     <p>Knox Pulse — your guide to Knoxville's rhythm.</p>
   </div>
 </main>
