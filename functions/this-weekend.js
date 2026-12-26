@@ -6,11 +6,16 @@ import {
   loadListings, renderCollectionPage, upcomingSorted,
   etParts, weekendRange, firstOccInRange,
 } from './_shared/page.js';
+import { loadFeaturedOverlay, applyFeaturedOverlay } from './_shared/featured.js';
 
 export async function onRequest(context) {
   let listings;
   try { listings = await loadListings(context); }
   catch { return context.next(); }
+
+  // Merge the public Firestore sponsor overlay so paid/admin-featured events
+  // are pinned to the top of the write-up. Defensive: a no-op on any failure.
+  try { applyFeaturedOverlay(listings, await loadFeaturedOverlay(context)); } catch { /* ignore */ }
 
   const todayISO = etParts().iso;
   const { start, end } = weekendRange();
