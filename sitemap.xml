@@ -2287,6 +2287,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.theknoxpulse.com/today</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.theknoxpulse.com/tonight</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>daily</changefreq>

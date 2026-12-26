@@ -27,6 +27,8 @@ export async function onRequest(context) {
     canonicalPath: '/this-weekend',
     activePath: '/this-weekend',
     source: 'this-weekend',
+    digest: true,
+    scopeLabel: 'this weekend',
     listings: sorted,
     occFor,
     image: sorted.find(l => l.image)?.image,

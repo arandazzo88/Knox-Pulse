@@ -98,7 +98,7 @@ const BOT_UA_RE = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedl
 
 // The 6 collection routes that render full HTML pages.
 const COLLECTION_PATHS = new Set([
-  '/this-weekend', '/tonight', '/free', '/live-music', '/date-night', '/with-kids',
+  '/this-weekend', '/today', '/tonight', '/free', '/live-music', '/date-night', '/with-kids',
 ]);
 
 /** True if `pathname` is one of our server-rendered HTML pages. */
@@ -221,6 +221,7 @@ export async function onRequest(context) {
       const ssrBlock = `<noscript><section id="ssr-listings" style="max-width:860px;margin:2rem auto;padding:1rem;font-family:sans-serif;">` +
         `<h1>Knox Pulse — Knoxville Events</h1>` +
         `<p>${listings.length} Knoxville events, weekly nights out and places to go \u2014 updated every week.</p>` +
+        `<p>Browse: <a href="/this-weekend">Things to do this weekend</a> · <a href="/today">Today</a> · <a href="/tonight">Tonight</a> · <a href="/free">Free</a> · <a href="/live-music">Live music</a> · <a href="/with-kids">With kids</a> · <a href="/date-night">Date night</a></p>` +
         `<ul style="line-height:2;">${items}</ul>` +
         `</section></noscript>`;
 
