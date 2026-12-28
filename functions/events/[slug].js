@@ -212,6 +212,12 @@ function offerPrice(listing, isFree) {
   return null;
 }
 
+// Categories where a schema.org/Event "performer" is meaningful (mirrors the
+// client-side generator in assets/app.js).
+const PERFORMANCE_CATEGORIES = new Set([
+  'Live Music', 'Comedy', 'Theater & Performance', 'Dancing',
+]);
+
 function buildEventLd(listing, pageUrl) {
   const startDate = getNextOccurrenceDate(listing);
   // schema.org/Event requires startDate. Listings with no determinable
@@ -239,7 +245,8 @@ function buildEventLd(listing, pageUrl) {
     '@context': 'https://schema.org',
     '@type': 'Event',
     name: listing.title,
-    description: listing.description || '',
+    // Always non-empty so Google doesn't flag "Missing field description".
+    description: (listing.description || '').trim() || `${listing.title} in Knoxville, TN.`,
     url: pageUrl,
     image: eventImage(listing),
     eventStatus: 'https://schema.org/EventScheduled',
@@ -249,6 +256,11 @@ function buildEventLd(listing, pageUrl) {
     startDate,
     endDate,
     ...(offers ? { offers } : {}),
+    // performer only where it is meaningful (a show/act), matching the
+    // client-side generator; forcing one on a market or hike would be false.
+    ...(PERFORMANCE_CATEGORIES.has(listing.category)
+      ? { performer: { '@type': 'PerformingGroup', name: listing.venueName || listing.title } }
+      : {}),
     isAccessibleForFree: isFree,
     organizer: { '@type': 'Organization', name: 'Knox Pulse', url: SITE },
     location: {
