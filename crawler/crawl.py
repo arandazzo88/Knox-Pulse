@@ -837,7 +837,11 @@ def build_event(title, date_str="", description="", location="Knoxville, TN",
     else:
         final_image = category_image(category)
 
-    eid = event_id(title, date_str)
+    # Normalize to ISO so schema.org/Event.startDate is always valid ISO 8601
+    # and string-compare pruning works (a human date like "July12, 2026" never
+    # compares < today, so such events would never expire).
+    iso_date, iso_end = normalize_event_date(date_str)
+    eid = event_id(title, iso_date or date_str)
     recurrence_rule = {"type": "weekly", "days": days_of_week} if event_type == "recurring" and days_of_week else None
 
     # Shape matches the unified data/listings.json event schema so crawled
@@ -857,8 +861,8 @@ def build_event(title, date_str="", description="", location="Knoxville, TN",
         "season": season,
         "emoji": "📍",
         "eventType": event_type,
-        "eventDate": date_str,
-        "eventEndDate": "",
+        "eventDate": iso_date,
+        "eventEndDate": iso_end,
         "daysOfWeek": days_of_week,
         "startTime": time_str or "",
         "endTime": "",
@@ -2357,6 +2361,52 @@ def _parse_iso_date(s):
         return datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
     except ValueError:
         return None
+
+
+_MONTHS = {
+    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+    "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
+    "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9, "oct": 10,
+    "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+}
+
+
+def normalize_event_date(date_str):
+    """Normalize a one-time event's date to an ISO ('YYYY-MM-DD', 'YYYY-MM-DD')
+    (start, end) tuple so schema.org/Event.startDate is always valid ISO 8601.
+
+    Accepts an ISO date/datetime (passed through), and human forms the scrapers
+    sometimes surface, e.g. 'July12, 2026', 'Jul 12, 2026', 'Aug4-9, 2026',
+    'Dec15-20, 2026'. A day range returns the first day as start and the last
+    as end. Returns ('', '') when nothing parseable (caller then treats the
+    event as dateless rather than emitting a malformed date)."""
+    s = str(date_str or "").strip()
+    if not s:
+        return "", ""
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})", s)
+    if m:
+        return "%s-%s-%s" % (m.group(1), m.group(2), m.group(3)), ""
+    m = re.match(
+        r"^([A-Za-z]{3,9})\.?\s*(\d{1,2})(?:\s*[-\u2013]\s*(\d{1,2}))?,?\s*(\d{4})$",
+        s,
+    )
+    if not m:
+        return "", ""
+    mon = _MONTHS.get(m.group(1).lower())
+    if not mon:
+        return "", ""
+    year, day1 = int(m.group(4)), int(m.group(2))
+    try:
+        start = datetime.date(year, mon, day1)
+    except ValueError:
+        return "", ""
+    end = ""
+    if m.group(3):
+        try:
+            end = datetime.date(year, mon, int(m.group(3))).strftime("%Y-%m-%d")
+        except ValueError:
+            end = ""
+    return start.strftime("%Y-%m-%d"), end
 
 
 def write_quality_report(per_source=None, removed_junk=0, removed_dups=0,
