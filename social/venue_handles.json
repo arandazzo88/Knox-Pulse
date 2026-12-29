@@ -1,0 +1,24 @@
+{
+  "_comment": "Verified official Instagram handles keyed by venueName. Used by social/render.py handle_for() as a fallback when a listing has no `instagram` field, so events the weekly crawler adds later at a known venue still get @mentioned in captions. Each handle was verified against the venue's own public Instagram account. Add a venue by putting its exact `venueName` (as it appears in data/listings.json) and bare handle (no @) here. Aggregator handles are never used (see AGGREGATOR_HANDLES in render.py).",
+  "venues": {
+    "Preservation Pub": "preservation_pub",
+    "Scruffy City Hall": "scruffycityhallknoxville",
+    "Boyd's Jig & Reel": "jigandreel",
+    "Yee-Haw Brewing Co.": "yeehaw_knoxville",
+    "Hi-Wire Brewing": "hiwirebrewing_knx",
+    "Crafty Bastard Brewery": "craftybastardbrewery",
+    "Clarence Brown Theatre": "clarencebrowntheatre",
+    "Schulz Bräu Brewing Co.": "schulzbrewery",
+    "Schulz Brau Brewing": "schulzbrewery",
+    "Printshop Beer Co.": "printshopbeer",
+    "Printshop Beer Co., Island Home Avenue, Knoxville, TN, USA": "printshopbeer",
+    "Laurel Theater": "laurel_theater",
+    "Fleet Feet Knoxville": "fleetfeetknox",
+    "Fleet Feet": "fleetfeetknox",
+    "Emporium Center": "artsandculturealliance",
+    "One Knox SC": "oneknoxville",
+    "Barley's Taproom": "barleysknoxville",
+    "Barley's": "barleysknoxville",
+    "Pilot Light": "pilotlightknox"
+  }
+}
