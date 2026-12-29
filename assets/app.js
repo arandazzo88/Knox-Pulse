@@ -544,7 +544,10 @@ function injectListingsJsonLd(){
     const ev={
       '@type':'Event',
       name:l.title,
-      description:l.description,
+      // Always non-empty so Google doesn't flag "Missing field description"
+      // on the homepage's client-rendered Event JSON-LD (matches the SSR
+      // /events/ pages).
+      description:(l.description||'').trim()||`${l.title} in Knoxville, TN.`,
       url:eventUrl,
       startDate,
       endDate,
