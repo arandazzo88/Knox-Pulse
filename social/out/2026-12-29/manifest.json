@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T00:08:07.920661-05:00",
+  "generated_at": "2026-12-29T13:21:17.421750-05:00",
   "date": "2026-12-29",
   "timezone": "America/New_York",
   "day_type": "weekday",
@@ -9,7 +9,7 @@
       "time": "12:00",
       "network_type": "post",
       "image_url": "https://www.theknoxpulse.com/social/out/2026-12-29/roundup.png",
-      "caption": "Your Knoxville week ahead 🎶\n\nTomorrow: DJ RedHawk Two-Step Social at Country Road · 7 PM at Country Road Knoxville\nSat: The Dinner Detective Murder Mystery Dinner Show · 6 PM at Hilton Knoxville Hotel\nSat: Russell Walker Band at Boyd's Jig & Reel · 9 PM\nToday: \"Where's Waldo\" Scavenger Hunt · 10 AM @downtownknox\nToday: $3 Drafts & Prosecco Happy Hour · 4 PM @marblecitymarket\nTomorrow: Market Square Farmers Market · 9 AM @nourishmarkets\nTomorrow: Team Trivia with Knox Trivia Guys · 7 PM @barleysknoxville\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
+      "caption": "Your Knoxville week ahead 🎶\n\nTomorrow: DJ RedHawk Two-Step Social at Country Road · 7 PM at Country Road Knoxville\nSat: The Dinner Detective Murder Mystery Dinner Show · 6 PM at Hilton Knoxville Hotel\nSat: Russell Walker Band at Boyd's Jig & Reel · 9 PM @jigandreel\nToday: \"Where's Waldo\" Scavenger Hunt · 10 AM @downtownknox\nToday: $3 Drafts & Prosecco Happy Hour · 4 PM @marblecitymarket\nToday: Family Movie Night · 6 PM @yeehaw_knoxville\nTomorrow: Market Square Farmers Market · 9 AM @nourishmarkets\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
       "title": "This week in Knoxville",
       "event_ids": [
         "import_dj_redhawk_two_step_social_at_country_road_20261230_cal",
@@ -17,8 +17,8 @@
         "import_russell_walker_band_at_boyd_s_jig_reel_20270102_cal",
         "import_found_waldo_knox_scavenger_hunt_20260701",
         "marble-city-happy-hour",
-        "market-sq",
-        "barleys-trivia-wednesday"
+        "yeehaw-movie-night",
+        "market-sq"
       ],
       "file": "roundup.png"
     },
@@ -27,36 +27,45 @@
       "time": "11:30",
       "network_type": "story",
       "image_url": "https://www.theknoxpulse.com/social/out/2026-12-29/story-1.png",
-      "caption": "On deck in Knoxville 🎶\n\nTomorrow: Open Mic Night · 6 PM at Boyd's Jig & Reel\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
+      "caption": "On deck in Knoxville 🎶\n\nTomorrow: Open Mic Night · 6 PM @jigandreel\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
       "title": "Open Mic Night",
       "event_ids": [
         "boyds-open-mic"
       ],
-      "file": "story-1.png"
+      "file": "story-1.png",
+      "ig_user_tags": [
+        "jigandreel"
+      ]
     },
     {
       "date": "2026-12-29",
       "time": "15:00",
       "network_type": "story",
       "image_url": "https://www.theknoxpulse.com/social/out/2026-12-29/story-2.png",
-      "caption": "On deck in Knoxville 🎶\n\nTomorrow: Wednesday Night Run Club · 6 PM at Fleet Feet Knoxville\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
+      "caption": "On deck in Knoxville 🎶\n\nTomorrow: Wednesday Night Run Club · 6 PM @fleetfeetknox\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
       "title": "Wednesday Night Run Club",
       "event_ids": [
         "fleet-feet-run-club"
       ],
-      "file": "story-2.png"
+      "file": "story-2.png",
+      "ig_user_tags": [
+        "fleetfeetknox"
+      ]
     },
     {
       "date": "2026-12-29",
       "time": "19:00",
       "network_type": "story",
       "image_url": "https://www.theknoxpulse.com/social/out/2026-12-29/story-3.png",
-      "caption": "On deck in Knoxville 🎶\n\nTomorrow: Old City Athletic Club Run · 6 PM at Barley's\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
+      "caption": "On deck in Knoxville 🎶\n\nTomorrow: Old City Athletic Club Run · 6 PM @barleysknoxville\n\nFull calendar + more events at the link in bio 🔗\n\n#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse",
       "title": "Old City Athletic Club Run",
       "event_ids": [
         "old-city-athletic-club-run-wed-barley-s"
       ],
-      "file": "story-3.png"
+      "file": "story-3.png",
+      "ig_user_tags": [
+        "barleysknoxville"
+      ]
     }
   ]
 }
