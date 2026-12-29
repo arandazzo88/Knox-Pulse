@@ -77,8 +77,24 @@ TAGLINE = "Your guide to Knoxville's rhythm"
 HASHTAGS = "#Knoxville #KnoxvilleTN #KnoxvilleEvents #865 #KnoxPulse"
 BOILERPLATE = "Full calendar + more events at the link in bio \U0001F517"  # 🔗
 
-# IG handles that are aggregators, never credited on a card
-AGGREGATOR_HANDLES = {"knoxooze", "knox.edm", "new2knox"}
+# IG handles that are aggregators (event feeds, not the venue itself), never
+# credited on a card. Kept in sync with the daily-posting task's skip list.
+AGGREGATOR_HANDLES = {"knoxooze", "knox.edm", "new2knox", "connecting_knox", "knoxvillemoms"}
+
+
+def _load_venue_handles() -> dict:
+    """Verified venueName -> official IG handle, from social/venue_handles.json.
+    A fallback for listings with no `instagram` field so events the crawler adds
+    later at a known venue still get @mentioned. Never raises."""
+    try:
+        data = json.loads((SOCIAL / "venue_handles.json").read_text())
+        v = data.get("venues", {}) if isinstance(data, dict) else {}
+        return {str(k): str(val) for k, val in v.items()} if isinstance(v, dict) else {}
+    except Exception:
+        return {}
+
+
+VENUE_HANDLES = _load_venue_handles()
 
 # Image hosts that serve tour art / logos, never used as a photo background
 SKIP_IMAGE_HOSTS = ("mlbstatic", "ticketm.net")
@@ -277,10 +293,9 @@ def clean_caption_text(text: str) -> str:
     return text.replace("#", "").strip()
 
 
-def handle_for(listing: dict):
-    """Normalize the listing's `instagram` field to '@handle', or None.
-    Pulls the handle out of a full URL, drops aggregator handles."""
-    raw = listing.get("instagram")
+def _normalize_handle(raw):
+    """Pull a bare IG handle out of a raw value or URL; drop aggregators.
+    Returns the handle without '@', or None."""
     if not raw or not str(raw).strip():
         return None
     h = str(raw).strip()
@@ -292,7 +307,23 @@ def handle_for(listing: dict):
         return None
     if h.lower() in AGGREGATOR_HANDLES:
         return None
-    return "@" + h
+    return h
+
+
+def handle_for(listing: dict):
+    """'@handle' for a listing, or None. Prefers the listing's own `instagram`
+    field; falls back to the verified venue->handle map so events the crawler
+    adds later at a known venue still get credited. Aggregators are dropped."""
+    h = _normalize_handle(listing.get("instagram"))
+    if h:
+        return "@" + h
+    v = listing.get("venueName")
+    if v:
+        vh = VENUE_HANDLES.get(v) or VENUE_HANDLES.get(str(v).strip())
+        h = _normalize_handle(vh)
+        if h:
+            return "@" + h
+    return None
 
 
 def _day_label(dt: datetime, today: date) -> str:
@@ -612,6 +643,13 @@ def render_story(path: Path, event: dict, dt: datetime, today: date, size_tier: 
         draw.text((56, ty + 10), strip_emoji(" \u00b7 ".join(meta_bits)),
                   font=font("SemiBold", 40), fill=WHITE)
         ty += 60
+    # Credit the venue's IG handle on the card. Instagram's publishing API does
+    # not allow a tappable @mention on an auto-posted story, so this is a visible
+    # credit (and a ready-made tag if a story is ever posted by hand).
+    shandle = handle_for(event)
+    if shandle:
+        draw.text((56, ty + 8), strip_emoji(shandle), font=font("SemiBold", 36), fill=ORANGE)
+        ty += 54
     price = event.get("price") or (event.get("costScale") if event.get("costScale") == "Free" else None)
     if price:
         draw.text((56, ty + 14), strip_emoji(str(price)), font=font("Regular", 36), fill=YELLOW)
