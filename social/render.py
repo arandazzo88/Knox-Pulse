@@ -881,7 +881,7 @@ def build_day(listings, d: date, out_dir: Path) -> dict:
         tier = tiers[i] if i < len(tiers) else "small"
         fname = f"story-{i + 1}.png"
         render_story(day_dir / fname, l, o, d, tier, venues, landmarks)
-        items.append({
+        story_item = {
             "date": d.strftime("%Y-%m-%d"),
             "time": sched["stories"][i],
             "network_type": "story",
@@ -890,7 +890,15 @@ def build_day(listings, d: date, out_dir: Path) -> dict:
             "title": strip_emoji(l.get("title", "")),
             "event_ids": [l["id"]],
             "file": fname,
-        })
+        }
+        # Verified venue handle (no '@') for the posting task to pass as an
+        # Instagram user tag on the story (instagramData.carouselTags). Meta
+        # supports user_tags on stories for Business accounts on a FB Page, so
+        # the venue gets @mentioned + notified. Absent when there's no handle.
+        sh = handle_for(l)
+        if sh:
+            story_item["ig_user_tags"] = [sh.lstrip("@")]
+        items.append(story_item)
 
     manifest = {
         "generated_at": datetime.now(ET).isoformat() if ET else datetime.now().isoformat(),
