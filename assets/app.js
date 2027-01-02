@@ -609,10 +609,19 @@ function injectListingsJsonLd(){
 // ============================================================
 // FILTER LOGIC
 // ============================================================
-function closeFilterPanel(){
-  document.getElementById('filter-panel').classList.remove('open');
+function closeFilterPanel(instant){
+  const fp=document.getElementById('filter-panel');
+  // When switching straight to the date panel, collapse instantly so the
+  // filters don't linger on-screen during the 300ms max-height transition
+  // (which otherwise stacks both panels together on mobile).
+  if(instant){ fp.style.transition='none'; }
+  fp.classList.remove('open');
   document.getElementById('filter-toggle').classList.remove('active');
   document.getElementById('filter-toggle').setAttribute('aria-expanded','false');
+  if(instant){
+    void fp.offsetHeight; // force reflow to commit the collapse
+    fp.style.transition='';
+  }
 }
 function applyAndClose(){
   applyFilters();
@@ -954,7 +963,7 @@ function toggleDatePicker(){
     closeDatePanel();
     return;
   }
-  closeFilterPanel();
+  closeFilterPanel(true); // instant collapse so panels never overlap
   document.getElementById('date-picker-bar').style.display='block';
   document.getElementById('date-toggle').classList.add('active');
   document.getElementById('date-toggle').setAttribute('aria-expanded','true');
